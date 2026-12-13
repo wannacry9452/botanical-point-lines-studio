@@ -1,17 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Botanical Point-Lines Studio</title>
+  <title>Botanical Point-Lines Studio — 3D</title>
   <style>
     :root {
-      --bg: #020205;
-      --panel: rgba(14, 15, 22, 0.72);
-      --border: rgba(255, 255, 255, 0.11);
-      --text: rgba(244, 246, 255, 0.92);
-      --muted: rgba(200, 206, 228, 0.56);
+      --bg: #020206;
+      --panel: rgba(12, 13, 20, 0.72);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: rgba(245, 247, 255, 0.94);
+      --muted: rgba(200, 208, 232, 0.58);
     }
 
     * {
@@ -25,25 +24,30 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: var(--bg);
+      background: radial-gradient(circle at 50% 42%, #0b0c16 0%, #020206 72%);
       color: var(--text);
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       user-select: none;
       -webkit-font-smoothing: antialiased;
     }
 
-    canvas {
-      display: block;
+    #canvas-container {
+      position: fixed;
+      inset: 0;
       width: 100%;
       height: 100%;
-      cursor: pointer;
+      cursor: grab;
+    }
+
+    #canvas-container:active {
+      cursor: grabbing;
     }
 
     .hud-top {
       position: fixed;
-      top: 24px;
-      left: 28px;
-      right: 28px;
+      top: 22px;
+      left: 26px;
+      right: 26px;
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
@@ -66,18 +70,20 @@
     }
 
     .mode-heading {
-      font-size: clamp(15px, 2vw, 20px);
+      font-size: clamp(15px, 2vw, 21px);
       letter-spacing: 0.16em;
       text-transform: uppercase;
       font-weight: 600;
       color: var(--text);
-      text-shadow: 0 0 18px rgba(255, 255, 255, 0.18);
+      text-shadow: 0 0 22px rgba(255, 255, 255, 0.22);
     }
 
     .top-actions {
       display: flex;
       gap: 8px;
       pointer-events: auto;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
     .icon-btn {
@@ -87,7 +93,7 @@
       border-radius: 999px;
       padding: 7px 14px;
       font-size: 12px;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       cursor: pointer;
       backdrop-filter: blur(12px);
       transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
@@ -96,7 +102,7 @@
     .icon-btn:hover {
       color: var(--text);
       border-color: rgba(255, 255, 255, 0.28);
-      background: rgba(28, 30, 44, 0.85);
+      background: rgba(26, 28, 42, 0.88);
     }
 
     .icon-btn:active {
@@ -106,12 +112,12 @@
     .icon-btn.active {
       color: #fff;
       border-color: rgba(255, 130, 175, 0.55);
-      background: rgba(255, 107, 157, 0.16);
+      background: rgba(255, 107, 157, 0.18);
     }
 
     .selector-wrap {
       position: fixed;
-      bottom: 24px;
+      bottom: 22px;
       left: 50%;
       transform: translateX(-50%);
       max-width: calc(100vw - 24px);
@@ -131,7 +137,7 @@
       background: var(--panel);
       border: 1px solid var(--border);
       backdrop-filter: blur(16px);
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 14px 44px rgba(0, 0, 0, 0.72);
       overflow-x: auto;
       max-width: 100%;
       scrollbar-width: none;
@@ -158,33 +164,32 @@
 
     .tab-btn:hover {
       color: var(--text);
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.07);
     }
 
     .tab-btn.active {
       color: #ffffff;
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 255, 255, 0.24);
-      box-shadow: 0 0 20px rgba(255, 120, 170, 0.22);
+      background: rgba(255, 255, 255, 0.13);
+      border-color: rgba(255, 255, 255, 0.26);
+      box-shadow: 0 0 22px rgba(255, 120, 170, 0.24);
     }
 
     .hint {
       font-size: 11px;
-      color: rgba(200, 206, 228, 0.42);
+      color: rgba(200, 208, 232, 0.44);
       letter-spacing: 0.05em;
+      text-align: center;
     }
 
     @media (max-width: 640px) {
       .hud-top {
-        top: 16px;
-        left: 16px;
-        right: 16px;
+        top: 14px;
+        left: 14px;
+        right: 14px;
       }
-
       .selector-wrap {
-        bottom: 16px;
+        bottom: 14px;
       }
-
       .tab-btn {
         padding: 7px 12px;
         font-size: 12px;
@@ -192,17 +197,17 @@
     }
   </style>
 </head>
-
 <body>
-  <canvas id="scene"></canvas>
+  <div id="canvas-container"></div>
 
   <div class="hud-top">
     <div class="title-group">
-      <div class="studio-kicker">Botanical Point-Lines Studio</div>
+      <div class="studio-kicker">Botanical Point-Lines Studio · 3D WebGL</div>
       <div class="mode-heading" id="modeHeading">RED SPIDER LILY · POINT-LINES</div>
     </div>
     <div class="top-actions">
-      <button class="icon-btn" id="replayBtn" title="Replay growth animation">Replay</button>
+      <button class="icon-btn active" id="orbitBtn" title="Toggle gentle 3D orbit">Auto Orbit</button>
+      <button class="icon-btn" id="replayBtn" title="Replay 3D bloom growth">Replay</button>
       <button class="icon-btn" id="autoBtn" title="Auto-cycle through all flowers">Auto Cycle</button>
     </div>
   </div>
@@ -217,1040 +222,990 @@
       <button class="tab-btn" data-flower="hydrangea" role="tab">Hydrangea</button>
       <button class="tab-btn" data-flower="mixed" role="tab">Mixed Bouquet</button>
     </div>
-    <div class="hint">Click canvas or active tab to re-bloom · Move pointer for subtle breeze</div>
+    <div class="hint">Drag to rotate 3D · Scroll to zoom · Double-click canvas to re-bloom</div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
   <script>
     (() => {
-      const canvas = document.getElementById("scene");
-      const ctx = canvas.getContext("2d");
+      const container = document.getElementById("canvas-container");
       const modeHeading = document.getElementById("modeHeading");
       const selectorBar = document.getElementById("selectorBar");
       const replayBtn = document.getElementById("replayBtn");
       const autoBtn = document.getElementById("autoBtn");
+      const orbitBtn = document.getElementById("orbitBtn");
 
       const FLOWER_META = {
-        "lily": { label: "LILY · POINT-LINES", glow: "rgba(255, 110, 165, 0.14)" },
-        "rose": { label: "ROSE · POINT-LINES", glow: "rgba(255, 65, 105, 0.14)" },
-        "spider-lily": { label: "RED SPIDER LILY · POINT-LINES", glow: "rgba(255, 50, 42, 0.15)" },
-        "sunflower": { label: "SUNFLOWER · POINT-LINES", glow: "rgba(255, 190, 40, 0.14)" },
-        "lavender": { label: "LAVENDER · POINT-LINES", glow: "rgba(170, 105, 255, 0.14)" },
-        "hydrangea": { label: "HYDRANGEA · POINT-LINES", glow: "rgba(100, 170, 255, 0.14)" },
-        "mixed": { label: "MIXED BOUQUET · POINT-LINES", glow: "rgba(255, 140, 190, 0.13)" }
+        "lily": { label: "LILY · POINT-LINES" },
+        "rose": { label: "ROSE · POINT-LINES" },
+        "spider-lily": { label: "RED SPIDER LILY · POINT-LINES" },
+        "sunflower": { label: "SUNFLOWER · POINT-LINES" },
+        "lavender": { label: "LAVENDER · POINT-LINES" },
+        "hydrangea": { label: "HYDRANGEA · POINT-LINES" },
+        "mixed": { label: "MIXED BOUQUET · POINT-LINES" }
       };
 
       const ORDER = ["lily", "rose", "spider-lily", "sunflower", "lavender", "hydrangea", "mixed"];
 
-      let width = 0;
-      let height = 0;
-      let dpr = 1;
+      // Three.js Scene Setup
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 1.3, 8.2);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setClearColor(0x020206, 1);
+      container.appendChild(renderer.domElement);
+
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.055;
+      controls.target.set(0, 0.7, 0);
+      controls.minDistance = 3.2;
+      controls.maxDistance = 15;
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = 0.65;
+
+      // Soft luminous sprite texture for point-cloud particles
+      function createGlowSprite() {
+        const c = document.createElement("canvas");
+        c.width = 64;
+        c.height = 64;
+        const g = c.getContext("2d");
+        const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        grad.addColorStop(0.0, "rgba(255, 255, 255, 1.0)");
+        grad.addColorStop(0.18, "rgba(255, 255, 255, 0.85)");
+        grad.addColorStop(0.45, "rgba(255, 255, 255, 0.26)");
+        grad.addColorStop(1.0, "rgba(255, 255, 255, 0.0)");
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 64, 64);
+        const tex = new THREE.CanvasTexture(c);
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      const glowTex = createGlowSprite();
+
+      // Custom GPU ShaderMaterial for animated 3D growth + breeze + bioluminescence
+      const uniforms = {
+        uTime: { value: 0 },
+        uGrowth: { value: 0 },
+        uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
+        uTex: { value: glowTex }
+      };
+
+      const pointMaterial = new THREE.ShaderMaterial({
+        uniforms,
+        vertexShader: `
+          attribute float aSize;
+          attribute float aDelay;
+          attribute vec3 aColor;
+          varying vec3 vColor;
+          varying float vAlpha;
+          uniform float uTime;
+          uniform float uGrowth;
+          uniform float uPixelRatio;
+
+          void main() {
+            float reveal = clamp((uGrowth - aDelay) / 0.24, 0.0, 1.0);
+            float ease = 1.0 - pow(1.0 - reveal, 3.0);
+
+            vec3 pos = position;
+            // Subtle 3D breeze proportional to height above base
+            float hFactor = clamp((pos.y + 2.4) * 0.22, 0.0, 1.4);
+            pos.x += sin(uTime * 1.35 + pos.y * 0.8 + pos.z * 0.6) * 0.055 * hFactor * hFactor;
+            pos.z += cos(uTime * 1.1 + pos.x * 0.7) * 0.04 * hFactor * hFactor;
+
+            // Gentle unfurl pop as point appears
+            pos.y -= (1.0 - ease) * 0.14;
+
+            vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+            gl_Position = projectionMatrix * mvPosition;
+
+            float twinkle = 0.82 + 0.18 * sin(uTime * 2.6 + position.x * 9.0 + position.y * 7.0);
+            gl_PointSize = aSize * ease * twinkle * uPixelRatio * (28.0 / max(1.0, -mvPosition.z));
+
+            vColor = aColor;
+            vAlpha = ease;
+          }
+        `,
+        fragmentShader: `
+          uniform sampler2D uTex;
+          varying vec3 vColor;
+          varying float vAlpha;
+
+          void main() {
+            if (vAlpha <= 0.01) discard;
+            vec4 tex = texture2D(uTex, gl_FragCoord.xy * 0.0 + gl_PointCoord);
+            gl_FragColor = vec4(vColor, tex.a * vAlpha);
+          }
+        `,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+
+      const lineMaterial = new THREE.ShaderMaterial({
+        uniforms,
+        vertexShader: `
+          attribute float aDelay;
+          attribute vec3 aColor;
+          varying vec3 vColor;
+          varying float vAlpha;
+          uniform float uTime;
+          uniform float uGrowth;
+
+          void main() {
+            float reveal = clamp((uGrowth - aDelay) / 0.26, 0.0, 1.0);
+            float ease = 1.0 - pow(1.0 - reveal, 3.0);
+
+            vec3 pos = position;
+            float hFactor = clamp((pos.y + 2.4) * 0.22, 0.0, 1.4);
+            pos.x += sin(uTime * 1.35 + pos.y * 0.8 + pos.z * 0.6) * 0.055 * hFactor * hFactor;
+            pos.z += cos(uTime * 1.1 + pos.x * 0.7) * 0.04 * hFactor * hFactor;
+
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+            vColor = aColor;
+            vAlpha = ease * 0.52;
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vColor;
+          varying float vAlpha;
+          void main() {
+            if (vAlpha <= 0.01) discard;
+            gl_FragColor = vec4(vColor, vAlpha);
+          }
+        `,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+
+      // Ambient drifting 3D pollen/light motes
+      const moteCount = 260;
+      const moteGeo = new THREE.BufferGeometry();
+      const motePos = new Float32Array(moteCount * 3);
+      const moteCol = new Float32Array(moteCount * 3);
+      const moteData = [];
+      for (let i = 0; i < moteCount; i++) {
+        motePos[i * 3] = (Math.random() - 0.5) * 11;
+        motePos[i * 3 + 1] = Math.random() * 7 - 2.5;
+        motePos[i * 3 + 2] = (Math.random() - 0.5) * 9;
+        const c = new THREE.Color().setHSL(i % 3 === 0 ? 0.12 : i % 2 === 0 ? 0.92 : 0.4, 0.8, 0.72);
+        moteCol[i * 3] = c.r;
+        moteCol[i * 3 + 1] = c.g;
+        moteCol[i * 3 + 2] = c.b;
+        moteData.push({ vy: 0.12 + Math.random() * 0.22, phase: Math.random() * Math.PI * 2 });
+      }
+      moteGeo.setAttribute("position", new THREE.BufferAttribute(motePos, 3));
+      moteGeo.setAttribute("color", new THREE.BufferAttribute(moteCol, 3));
+      const moteMat = new THREE.PointsMaterial({
+        size: 0.08,
+        map: glowTex,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.45,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      scene.add(new THREE.Points(moteGeo, moteMat));
+
+      // Builder helper to accumulate 3D points and line segments
+      class BotanicalBuilder {
+        constructor() {
+          this.pPos = [];
+          this.pCol = [];
+          this.pSize = [];
+          this.pDelay = [];
+
+          this.lPos = [];
+          this.lCol = [];
+          this.lDelay = [];
+          this.seedState = 1337;
+        }
+
+        rand() {
+          this.seedState = (this.seedState * 16807) % 2147483647;
+          return (this.seedState - 1) / 2147483646;
+        }
+
+        addPoint(x, y, z, color, size, delay) {
+          this.pPos.push(x, y, z);
+          this.pCol.push(color.r, color.g, color.b);
+          this.pSize.push(size);
+          this.pDelay.push(delay);
+        }
+
+        addLine(ax, ay, az, bx, by, bz, cA, cB, delay) {
+          this.lPos.push(ax, ay, az, bx, by, bz);
+          this.lCol.push(cA.r, cA.g, cA.b, cB.r, cB.g, cB.b);
+          this.lDelay.push(delay, delay);
+        }
+
+        addStem(p0, p1, p2, p3, options = {}) {
+          const curve = new THREE.CubicBezierCurve3(p0, p1, p2, p3);
+          const steps = options.steps || 55;
+          const baseCol = new THREE.Color(options.color || 0x3ac470);
+          const tipCol = new THREE.Color(options.tipColor || 0x8ef5b0);
+          const delayStart = options.delayStart ?? 0.0;
+          const delayEnd = options.delayEnd ?? 0.36;
+          const radius = options.radius ?? 0.025;
+          const thorns = options.thorns || false;
+
+          let prev = curve.getPoint(0);
+          for (let i = 1; i <= steps; i++) {
+            const t = i / steps;
+            const pt = curve.getPoint(t);
+            const c = baseCol.clone().lerp(tipCol, t);
+            const d = delayStart + t * (delayEnd - delayStart);
+
+            this.addLine(prev.x, prev.y, prev.z, pt.x, pt.y, pt.z, c, c, d);
+
+            // Cylindrical point sheath around stem
+            const ringPts = 3;
+            for (let k = 0; k < ringPts; k++) {
+              const ang = (k / ringPts) * Math.PI * 2 + i * 0.7;
+              const r = radius * (1 - t * 0.45);
+              this.addPoint(
+                pt.x + Math.cos(ang) * r,
+                pt.y,
+                pt.z + Math.sin(ang) * r,
+                c,
+                0.75 + (1 - t) * 0.35,
+                d
+              );
+            }
+
+            if (thorns && i > 8 && i < steps - 8 && i % 9 === 0) {
+              const ang = i * 2.1;
+              const tx = pt.x + Math.cos(ang) * 0.11;
+              const ty = pt.y - 0.03;
+              const tz = pt.z + Math.sin(ang) * 0.11;
+              const thornCol = new THREE.Color(0xd16075);
+              this.addLine(pt.x, pt.y, pt.z, tx, ty, tz, c, thornCol, d);
+              this.addPoint(tx, ty, tz, thornCol, 0.9, d);
+            }
+
+            prev = pt;
+          }
+          return curve;
+        }
+
+        addLeaf(origin, dirVec, upVec, length, width, delay, options = {}) {
+          const forward = dirVec.clone().normalize();
+          const side = new THREE.Vector3().crossVectors(forward, upVec).normalize();
+          if (side.lengthSq() < 0.01) side.set(1, 0, 0);
+          const normal = new THREE.Vector3().crossVectors(side, forward).normalize();
+
+          const colBase = new THREE.Color(options.baseColor || 0x2da85d);
+          const colEdge = new THREE.Color(options.edgeColor || 0x8af2b2);
+          const arch = options.arch ?? 0.25;
+          const serrated = options.serrated || false;
+          const segsU = 18;
+          const segsV = 5;
+
+          const gridPoint = (u, v) => {
+            // u in [0, 1] along length, v in [-1, 1] across width
+            const tooth = serrated && u > 0.15 && u < 0.92 ? 1 + 0.09 * Math.sin(u * 40) : 1;
+            const profile = Math.sin(Math.pow(u, 0.75) * Math.PI) * (1 - u * 0.2) * tooth;
+            const droop = -Math.pow(u, 1.6) * length * arch;
+            const cup = Math.abs(v) * width * 0.16;
+
+            return origin
+              .clone()
+              .addScaledVector(forward, u * length)
+              .addScaledVector(side, v * width * profile)
+              .addScaledVector(normal, droop + cup);
+          };
+
+          // Midrib & margins
+          for (let i = 0; i < segsU; i++) {
+            const u0 = i / segsU;
+            const u1 = (i + 1) / segsU;
+            const m0 = gridPoint(u0, 0);
+            const m1 = gridPoint(u1, 0);
+            this.addLine(m0.x, m0.y, m0.z, m1.x, m1.y, m1.z, colEdge, colEdge, delay + u0 * 0.1);
+
+            for (const s of [-1, 1]) {
+              const e0 = gridPoint(u0, s);
+              const e1 = gridPoint(u1, s);
+              this.addLine(e0.x, e0.y, e0.z, e1.x, e1.y, e1.z, colBase, colEdge, delay + u0 * 0.1);
+              this.addPoint(e1.x, e1.y, e1.z, colEdge, 0.78, delay + u0 * 0.1);
+            }
+          }
+
+          // Pinnate veins & interior stippling
+          for (let i = 2; i < segsU - 1; i += 3) {
+            const u = i / segsU;
+            const center = gridPoint(u, 0);
+            for (const s of [-1, 1]) {
+              const edge = gridPoint(Math.min(0.98, u + 0.08), s);
+              this.addLine(center.x, center.y, center.z, edge.x, edge.y, edge.z, colBase, colEdge, delay + u * 0.1);
+            }
+          }
+
+          for (let i = 0; i < segsU; i++) {
+            const u = (i + 0.5) / segsU;
+            for (let j = -segsV; j <= segsV; j++) {
+              if (this.rand() > 0.55) continue;
+              const v = (j / segsV) * 0.85;
+              const p = gridPoint(u, v);
+              const c = colBase.clone().lerp(colEdge, Math.abs(v));
+              this.addPoint(p.x, p.y, p.z, c, 0.68, delay + u * 0.1);
+            }
+          }
+        }
+
+        // Parametric 3D curved petal mesh rendered as glowing point-cloud + veins
+        addPetal3D(origin, dirVec, normalVec, length, width, delay, palette, opts = {}) {
+          const forward = dirVec.clone().normalize();
+          const side = new THREE.Vector3().crossVectors(forward, normalVec).normalize();
+          if (side.lengthSq() < 0.001) side.set(1, 0, 0);
+          const normal = new THREE.Vector3().crossVectors(side, forward).normalize();
+
+          const segsU = opts.segsU || 20;
+          const segsV = opts.segsV || 7;
+          const recurve = opts.recurve ?? 0.35; // curls back toward tip
+          const cup = opts.cup ?? 0.14;         // transverse cupping
+          const ruffle = opts.ruffle ?? 0.0;    // wavy margin
+          const notched = opts.notched || false;
+          const spots = opts.spots || false;
+
+          const colBase = new THREE.Color(palette.base);
+          const colMid = new THREE.Color(palette.mid);
+          const colTip = new THREE.Color(palette.tip);
+          const colRim = new THREE.Color(palette.rim);
+          const colSpot = new THREE.Color(palette.spot || 0x990a44);
+
+          const evalPt = (u, v) => {
+            let prof = Math.sin(Math.pow(u, 0.68) * Math.PI);
+            if (notched && u > 0.86) prof *= 1 - (u - 0.86) * 2.8;
+
+            const wave = ruffle ? Math.sin(u * Math.PI * 6 + (opts.seed || 0)) * ruffle * u * Math.abs(v) : 0;
+            const bendZ = Math.sin(u * Math.PI * 0.85) * length * 0.16 - Math.pow(u, 2.1) * length * recurve;
+            const cupZ = (1 - v * v) * -width * cup * Math.sin(u * Math.PI);
+
+            return origin
+              .clone()
+              .addScaledVector(forward, u * length)
+              .addScaledVector(side, v * width * prof)
+              .addScaledVector(normal, bendZ + cupZ + wave);
+          };
+
+          // Midrib & glowing outer rims
+          for (let i = 0; i < segsU; i++) {
+            const u0 = i / segsU;
+            const u1 = (i + 1) / segsU;
+            const d = delay + u0 * 0.14;
+            const cU = colBase.clone().lerp(colMid, Math.min(1, u0 * 1.4)).lerp(colTip, Math.max(0, u0 - 0.4) * 1.6);
+
+            const m0 = evalPt(u0, 0);
+            const m1 = evalPt(u1, 0);
+            this.addLine(m0.x, m0.y, m0.z, m1.x, m1.y, m1.z, cU, colRim, d);
+
+            for (const s of [-1, 1]) {
+              const e0 = evalPt(u0, s);
+              const e1 = evalPt(u1, s);
+              this.addLine(e0.x, e0.y, e0.z, e1.x, e1.y, e1.z, cU, colRim, d);
+              this.addPoint(e1.x, e1.y, e1.z, colRim, 0.95, d);
+            }
+          }
+
+          // Feathered veins
+          for (let i = 2; i < segsU - 1; i += 3) {
+            const u = i / segsU;
+            const center = evalPt(u, 0);
+            const cV = colBase.clone().lerp(colMid, u);
+            for (const s of [-1, 1]) {
+              const edge = evalPt(Math.min(0.96, u + 0.1), s * 0.9);
+              this.addLine(center.x, center.y, center.z, edge.x, edge.y, edge.z, cV, colRim, delay + u * 0.14);
+            }
+          }
+
+          // Dense interior 3D point-cloud stippling
+          for (let i = 1; i < segsU; i++) {
+            const u = i / segsU;
+            const cU = colBase.clone().lerp(colMid, Math.min(1, u * 1.35)).lerp(colTip, Math.max(0, u - 0.45) * 1.8);
+            for (let j = -segsV; j <= segsV; j++) {
+              const v = j / segsV;
+              const p = evalPt(u + (this.rand() - 0.5) * 0.03, v + (this.rand() - 0.5) * 0.08);
+              const isSpot = spots && u > 0.12 && u < 0.55 && Math.abs(v) < 0.72 && this.rand() > 0.76;
+              const col = isSpot ? colSpot : Math.abs(v) > 0.75 ? colRim : cU;
+              const sz = isSpot ? 1.35 : 0.75 + this.rand() * 0.45;
+              this.addPoint(p.x, p.y, p.z, col, sz, delay + u * 0.14);
+            }
+          }
+        }
+
+        addCalyx(center, axisDir, radius, delay) {
+          const up = axisDir.clone().normalize();
+          const ref = Math.abs(up.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+          const t1 = new THREE.Vector3().crossVectors(up, ref).normalize();
+          const t2 = new THREE.Vector3().crossVectors(up, t1).normalize();
+          const col = new THREE.Color(0x4fd180);
+
+          for (let i = 0; i < 5; i++) {
+            const a = (i / 5) * Math.PI * 2;
+            const dir = t1.clone().multiplyScalar(Math.cos(a)).addScaledVector(t2, Math.sin(a)).addScaledVector(up, -0.35).normalize();
+            const tip = center.clone().addScaledVector(dir, radius);
+            this.addLine(center.x, center.y, center.z, tip.x, tip.y, tip.z, col, col, delay);
+            this.addPoint(tip.x, tip.y, tip.z, col, 1.0, delay);
+          }
+        }
+
+        buildMeshes() {
+          const pGeo = new THREE.BufferGeometry();
+          pGeo.setAttribute("position", new THREE.Float32BufferAttribute(this.pPos, 3));
+          pGeo.setAttribute("aColor", new THREE.Float32BufferAttribute(this.pCol, 3));
+          pGeo.setAttribute("aSize", new THREE.Float32BufferAttribute(this.pSize, 1));
+          pGeo.setAttribute("aDelay", new THREE.Float32BufferAttribute(this.pDelay, 1));
+
+          const lGeo = new THREE.BufferGeometry();
+          lGeo.setAttribute("position", new THREE.Float32BufferAttribute(this.lPos, 3));
+          lGeo.setAttribute("aColor", new THREE.Float32BufferAttribute(this.lCol, 3));
+          lGeo.setAttribute("aDelay", new THREE.Float32BufferAttribute(this.lDelay, 1));
+
+          const group = new THREE.Group();
+          group.add(new THREE.Points(pGeo, pointMaterial));
+          group.add(new THREE.LineSegments(lGeo, lineMaterial));
+          return group;
+        }
+      }
+
+      // 1. RED SPIDER LILY (3D)
+      function buildSpiderLily(b, offset = new THREE.Vector3(), scale = 1) {
+        const stems = [
+          { dx: -0.95, dz: 0.25, h: 3.1, leanX: -0.35, leanZ: 0.15, hs: 0.85 },
+          { dx: 0.08, dz: -0.1, h: 3.7, leanX: 0.12, leanZ: -0.1, hs: 1.05 },
+          { dx: 0.98, dz: 0.2, h: 2.9, leanX: 0.38, leanZ: 0.18, hs: 0.82 }
+        ];
+
+        const pal = { base: 0x9e0b16, mid: 0xff2626, tip: 0xff7052, rim: 0xffb899 };
+
+        stems.forEach((st, sIdx) => {
+          const p0 = new THREE.Vector3(st.dx * 0.28, -2.2, st.dz * 0.2).multiplyScalar(scale).add(offset);
+          const p1 = new THREE.Vector3(st.dx * 0.55, -2.2 + st.h * 0.35, st.dz * 0.5).multiplyScalar(scale).add(offset);
+          const p2 = new THREE.Vector3(st.dx + st.leanX * 0.4, -2.2 + st.h * 0.72, st.dz + st.leanZ * 0.4).multiplyScalar(scale).add(offset);
+          const p3 = new THREE.Vector3(st.dx + st.leanX, -2.2 + st.h, st.dz + st.leanZ).multiplyScalar(scale).add(offset);
+
+          b.addStem(p0, p1, p2, p3, { delayStart: sIdx * 0.04, delayEnd: 0.36 });
+
+          // Grass-like basal leaves
+          for (let l = 0; l < 2; l++) {
+            const ang = (l === 0 ? -1 : 1) * (0.45 + sIdx * 0.18);
+            b.addLeaf(
+              p0.clone().add(new THREE.Vector3(0, 0.06, 0)),
+              new THREE.Vector3(Math.sin(ang), 0.85, Math.cos(ang) * 0.3),
+              new THREE.Vector3(0, 0, 1),
+              1.1 * scale,
+              0.11 * scale,
+              0.12,
+              { arch: 0.32 }
+            );
+          }
+
+          const hs = scale * st.hs;
+          b.addCalyx(p3, new THREE.Vector3(0, 1, 0), 0.18 * hs, 0.34);
+
+          // 6 radial 3D florets around the umbel
+          const florets = 6;
+          for (let f = 0; f < florets; f++) {
+            const phi = (f / florets) * Math.PI * 2 + sIdx * 0.5;
+            const outDir = new THREE.Vector3(Math.cos(phi), 0.18, Math.sin(phi)).normalize();
+            const fOrigin = p3.clone().addScaledVector(outDir, 0.1 * hs);
+
+            // 5 recurved ruffled ribbon petals per floret
+            for (let p = 0; p < 5; p++) {
+              const pTheta = ((p - 2) / 2.2) * 0.95;
+              const side = new THREE.Vector3(-Math.sin(phi), 0, Math.cos(phi));
+              const pDir = outDir
+                .clone()
+                .addScaledVector(side, Math.sin(pTheta) * 0.7)
+                .add(new THREE.Vector3(0, Math.cos(pTheta) * 0.45 - 0.15, 0))
+                .normalize();
+              const norm = new THREE.Vector3(0, 1, 0);
+
+              b.addPetal3D(fOrigin, pDir, norm, 0.68 * hs, 0.095 * hs, 0.42 + f * 0.02, pal, {
+                segsU: 16,
+                segsV: 3,
+                recurve: 0.68,
+                ruffle: 0.032 * hs,
+                seed: sIdx * 31 + f * 7 + p
+              });
+            }
+
+            // 6 long arching stamens + 1 pistil with bilobed golden anthers
+            for (let m = 0; m < 7; m++) {
+              const isPistil = m === 3;
+              const spread = (m - 3) * 0.22;
+              const mAng = phi + spread;
+              const len = (isPistil ? 1.28 : 1.05 + (m % 2) * 0.16) * hs;
+
+              const sp0 = fOrigin.clone();
+              const sp1 = fOrigin.clone().add(new THREE.Vector3(Math.cos(mAng) * len * 0.45, -0.14 * hs, Math.sin(mAng) * len * 0.45));
+              const sp2 = fOrigin.clone().add(new THREE.Vector3(Math.cos(mAng) * len * 0.85, 0.18 * hs, Math.sin(mAng) * len * 0.85));
+              const sp3 = fOrigin.clone().add(new THREE.Vector3(Math.cos(mAng) * len, 0.56 * hs, Math.sin(mAng) * len));
+
+              const curve = new THREE.CubicBezierCurve3(sp0, sp1, sp2, sp3);
+              const cStart = new THREE.Color(0xff2e2e);
+              const cEnd = new THREE.Color(isPistil ? 0xffa8c8 : 0xffcc4d);
+              let prev = curve.getPoint(0);
+              for (let k = 1; k <= 16; k++) {
+                const t = k / 16;
+                const pt = curve.getPoint(t);
+                const c = cStart.clone().lerp(cEnd, t);
+                const d = 0.46 + t * 0.34;
+                b.addLine(prev.x, prev.y, prev.z, pt.x, pt.y, pt.z, c, c, d);
+                if (k % 2 === 0) b.addPoint(pt.x, pt.y, pt.z, c, 0.72, d);
+                prev = pt;
+              }
+
+              // Bilobed anther cluster
+              const tipCol = new THREE.Color(isPistil ? 0xffb8d2 : 0xffe066);
+              b.addPoint(sp3.x, sp3.y, sp3.z, tipCol, 2.1 * hs, 0.78);
+              if (!isPistil) {
+                b.addPoint(sp3.x + 0.03 * hs, sp3.y + 0.02 * hs, sp3.z, tipCol, 1.5 * hs, 0.78);
+                b.addPoint(sp3.x - 0.03 * hs, sp3.y - 0.02 * hs, sp3.z, tipCol, 1.5 * hs, 0.78);
+              }
+            }
+          }
+        });
+      }
+
+      // 2. LILY (3D)
+      function buildLily(b, offset = new THREE.Vector3(), scale = 1) {
+        const stems = [
+          { dx: -1.15, dz: 0.25, h: 3.1, leanX: -0.45, tilt: new THREE.Vector3(-0.42, 0.85, 0.25), hs: 0.9 },
+          { dx: 0.05, dz: -0.15, h: 3.8, leanX: -0.05, tilt: new THREE.Vector3(0.05, 0.92, 0.32), hs: 1.08 },
+          { dx: 1.12, dz: 0.2, h: 3.25, leanX: 0.48, tilt: new THREE.Vector3(0.42, 0.85, 0.22), hs: 0.92 }
+        ];
+
+        const pal = { base: 0xa8ff9e, mid: 0xff5e9c, tip: 0xffd6ea, rim: 0xfff0f7, spot: 0xb00e4a };
+
+        stems.forEach((st, sIdx) => {
+          const p0 = new THREE.Vector3(st.dx * 0.22, -2.2, st.dz * 0.2).multiplyScalar(scale).add(offset);
+          const p1 = new THREE.Vector3(st.dx * 0.5, -2.2 + st.h * 0.35, st.dz * 0.5).multiplyScalar(scale).add(offset);
+          const p2 = new THREE.Vector3(st.dx + st.leanX * 0.4, -2.2 + st.h * 0.72, st.dz).multiplyScalar(scale).add(offset);
+          const p3 = new THREE.Vector3(st.dx + st.leanX, -2.2 + st.h, st.dz).multiplyScalar(scale).add(offset);
+
+          const curve = b.addStem(p0, p1, p2, p3, { delayStart: sIdx * 0.05, delayEnd: 0.38, radius: 0.03 });
+
+          // Spiral lance leaves along stem
+          for (let l = 0; l < 4; l++) {
+            const lt = 0.28 + l * 0.16;
+            const lp = curve.getPoint(lt);
+            const ang = l * 2.1 + sIdx;
+            b.addLeaf(
+              lp,
+              new THREE.Vector3(Math.cos(ang), 0.35, Math.sin(ang)),
+              new THREE.Vector3(0, 1, 0),
+              0.92 * scale,
+              0.16 * scale,
+              0.18 + l * 0.04,
+              { arch: 0.28 }
+            );
+          }
+
+          // Unopened side bud on center stem
+          if (sIdx === 1) {
+            const budBase = curve.getPoint(0.76);
+            const budTip = budBase.clone().add(new THREE.Vector3(0.32 * scale, 0.42 * scale, 0.1 * scale));
+            const gCol = new THREE.Color(0x52cc7a);
+            b.addLine(budBase.x, budBase.y, budBase.z, budTip.x, budTip.y, budTip.z, gCol, gCol, 0.32);
+            b.addPetal3D(budTip, new THREE.Vector3(0.4, 0.9, 0.2), new THREE.Vector3(0, 0, 1), 0.38 * scale, 0.11 * scale, 0.44, pal, {
+              segsU: 10,
+              segsV: 3,
+              recurve: 0.05
+            });
+          }
+
+          const hs = scale * st.hs;
+          const axis = st.tilt.clone().normalize();
+          const ref = new THREE.Vector3(0, 0, 1);
+          const t1 = new THREE.Vector3().crossVectors(axis, ref).normalize();
+          const t2 = new THREE.Vector3().crossVectors(axis, t1).normalize();
+
+          b.addCalyx(p3, axis, 0.22 * hs, 0.36);
+
+          // 6 overlapping 3D tepals (3 outer, 3 inner)
+          for (let p = 0; p < 6; p++) {
+            const ang = (p / 6) * Math.PI * 2;
+            const isInner = p % 2 === 1;
+            const radial = t1.clone().multiplyScalar(Math.cos(ang)).addScaledVector(t2, Math.sin(ang));
+            const pDir = radial.clone().multiplyScalar(0.78).addScaledVector(axis, 0.62).normalize();
+            const norm = axis.clone().multiplyScalar(0.8).addScaledVector(radial, -0.5).normalize();
+
+            b.addPetal3D(p3, pDir, norm, (isInner ? 1.0 : 1.05) * hs, (isInner ? 0.28 : 0.23) * hs, 0.42 + p * 0.03, pal, {
+              recurve: 0.42,
+              cup: 0.18,
+              ruffle: 0.025 * hs,
+              spots: true,
+              seed: sIdx * 20 + p
+            });
+          }
+
+          // 6 curved filaments + T-shaped versatile golden anthers + central stigma
+          for (let m = 0; m < 6; m++) {
+            const ang = (m / 6) * Math.PI * 2 + 0.3;
+            const radial = t1.clone().multiplyScalar(Math.cos(ang)).addScaledVector(t2, Math.sin(ang));
+            const tip = p3.clone().addScaledVector(axis, 0.68 * hs).addScaledVector(radial, 0.24 * hs);
+            const mid = p3.clone().addScaledVector(axis, 0.36 * hs).addScaledVector(radial, 0.16 * hs);
+            const fCol = new THREE.Color(0xc5ff9e);
+            const aCol = new THREE.Color(0xffcc44);
+            b.addLine(p3.x, p3.y, p3.z, mid.x, mid.y, mid.z, fCol, fCol, 0.56);
+            b.addLine(mid.x, mid.y, mid.z, tip.x, tip.y, tip.z, fCol, aCol, 0.62);
+
+            const bar = new THREE.Vector3().crossVectors(radial, axis).normalize().multiplyScalar(0.065 * hs);
+            b.addLine(tip.x - bar.x, tip.y - bar.y, tip.z - bar.z, tip.x + bar.x, tip.y + bar.y, tip.z + bar.z, aCol, aCol, 0.66);
+            b.addPoint(tip.x, tip.y, tip.z, aCol, 1.9 * hs, 0.68);
+          }
+
+          const stigma = p3.clone().addScaledVector(axis, 0.78 * hs);
+          const sCol = new THREE.Color(0xd8ffd4);
+          b.addLine(p3.x, p3.y, p3.z, stigma.x, stigma.y, stigma.z, sCol, sCol, 0.6);
+          b.addPoint(stigma.x, stigma.y, stigma.z, sCol, 2.2 * hs, 0.7);
+        });
+      }
+
+      // 3. ROSE (3D) - golden-angle spiral cup of 28 petals + thorny stems + compound leaves
+      function buildRose(b, offset = new THREE.Vector3(), scale = 1) {
+        const stems = [
+          { dx: -0.9, dz: 0.2, h: 3.0, leanX: -0.25, hs: 0.84 },
+          { dx: 0.0, dz: -0.1, h: 3.65, leanX: 0.08, hs: 1.08 },
+          { dx: 0.95, dz: 0.25, h: 2.9, leanX: 0.28, hs: 0.8 }
+        ];
+
+        stems.forEach((st, sIdx) => {
+          const p0 = new THREE.Vector3(st.dx * 0.26, -2.2, st.dz * 0.2).multiplyScalar(scale).add(offset);
+          const p1 = new THREE.Vector3(st.dx * 0.5, -2.2 + st.h * 0.35, st.dz * 0.5).multiplyScalar(scale).add(offset);
+          const p2 = new THREE.Vector3(st.dx + st.leanX * 0.45, -2.2 + st.h * 0.7, st.dz).multiplyScalar(scale).add(offset);
+          const p3 = new THREE.Vector3(st.dx + st.leanX, -2.2 + st.h, st.dz).multiplyScalar(scale).add(offset);
+
+          const curve = b.addStem(p0, p1, p2, p3, { delayStart: sIdx * 0.05, delayEnd: 0.38, thorns: true });
+
+          // Compound serrated rose leaves
+          for (let l = 0; l < 2; l++) {
+            const lp = curve.getPoint(0.42 + l * 0.22);
+            const side = l === 0 ? -1 : 1;
+            b.addLeaf(lp, new THREE.Vector3(side * 0.85, 0.42, 0.2), new THREE.Vector3(0, 1, 0), 0.7 * scale, 0.24 * scale, 0.2 + l * 0.06, {
+              serrated: true
+            });
+            b.addLeaf(
+              lp.clone().add(new THREE.Vector3(side * 0.16 * scale, 0.08 * scale, 0.12 * scale)),
+              new THREE.Vector3(side * 0.55, 0.55, 0.6),
+              new THREE.Vector3(0, 1, 0),
+              0.44 * scale,
+              0.16 * scale,
+              0.24 + l * 0.06,
+              { serrated: true }
+            );
+          }
+
+          const hs = scale * st.hs;
+          b.addCalyx(p3, new THREE.Vector3(0, 1, 0), 0.26 * hs, 0.36);
+
+          // 28 cupped 3D petals in golden-angle phyllotaxis spiral
+          const total = 28;
+          const golden = Math.PI * (3 - Math.sqrt(5));
+          for (let p = 0; p < total; p++) {
+            const frac = p / (total - 1); // 0 = inner velvet heart, 1 = outer recurved
+            const ang = p * golden + sIdx * 1.3;
+            const tiltOut = 0.22 + frac * 0.95; // inner petals upright, outer flaring
+            const radial = new THREE.Vector3(Math.cos(ang), 0, Math.sin(ang));
+            const pOrigin = p3.clone().addScaledVector(radial, (0.04 + frac * 0.18) * hs).add(new THREE.Vector3(0, (1 - frac) * 0.12 * hs, 0));
+            const pDir = radial.clone().multiplyScalar(Math.sin(tiltOut)).add(new THREE.Vector3(0, Math.cos(tiltOut), 0)).normalize();
+            const norm = radial.clone().multiplyScalar(-Math.cos(tiltOut)).add(new THREE.Vector3(0, Math.sin(tiltOut), 0)).normalize();
+
+            const pal =
+              frac < 0.35
+                ? { base: 0x7a0826, mid: 0xd91e53, tip: 0xff85a8, rim: 0xffbfd4 }
+                : { base: 0x990c30, mid: 0xff2e63, tip: 0xff94b4, rim: 0xffd1e0 };
+
+            b.addPetal3D(pOrigin, pDir, norm, (0.34 + frac * 0.36) * hs, (0.18 + frac * 0.18) * hs, 0.4 + frac * 0.34, pal, {
+              segsU: 14,
+              segsV: 5,
+              recurve: 0.22 + frac * 0.28,
+              cup: 0.28,
+              notched: frac > 0.45,
+              seed: sIdx * 40 + p
+            });
+          }
+        });
+      }
+
+      // 4. SUNFLOWER (3D) - domed Fibonacci seed disc + involucral bracts + 36 ray petals
+      function buildSunflower(b, offset = new THREE.Vector3(), scale = 1) {
+        const p0 = new THREE.Vector3(-0.1, -2.2, 0).multiplyScalar(scale).add(offset);
+        const p1 = new THREE.Vector3(-0.2, -0.9, 0.15).multiplyScalar(scale).add(offset);
+        const p2 = new THREE.Vector3(0.15, 0.4, 0.05).multiplyScalar(scale).add(offset);
+        const p3 = new THREE.Vector3(0.05, 1.5, 0.2).multiplyScalar(scale).add(offset);
+
+        const curve = b.addStem(p0, p1, p2, p3, { radius: 0.045, delayEnd: 0.38 });
+
+        for (let l = 0; l < 2; l++) {
+          const lp = curve.getPoint(0.36 + l * 0.24);
+          const side = l === 0 ? -1 : 1;
+          b.addLeaf(lp, new THREE.Vector3(side * 0.9, 0.3, 0.25), new THREE.Vector3(0, 1, 0), 1.15 * scale, 0.42 * scale, 0.2 + l * 0.06, {
+            serrated: true
+          });
+        }
+
+        // Face slightly forward toward camera
+        const faceNorm = new THREE.Vector3(0, 0.18, 1).normalize();
+        const right = new THREE.Vector3(1, 0, 0);
+        const up = new THREE.Vector3().crossVectors(faceNorm, right).normalize();
+
+        // Ring of green involucral bracts behind petals
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * Math.PI * 2;
+          const dir = right.clone().multiplyScalar(Math.cos(a)).addScaledVector(up, Math.sin(a)).addScaledVector(faceNorm, -0.15).normalize();
+          b.addLeaf(p3.clone().addScaledVector(dir, 0.38 * scale), dir, faceNorm, 0.38 * scale, 0.11 * scale, 0.38);
+        }
+
+        const pal = { base: 0xd96b00, mid: 0xffb703, tip: 0xffe66d, rim: 0xfff3b0 };
+        for (let ring = 0; ring < 2; ring++) {
+          const count = 18;
+          for (let i = 0; i < count; i++) {
+            const a = (i / count) * Math.PI * 2 + ring * (Math.PI / count);
+            const radial = right.clone().multiplyScalar(Math.cos(a)).addScaledVector(up, Math.sin(a));
+            const pOrigin = p3.clone().addScaledVector(radial, 0.42 * scale).addScaledVector(faceNorm, ring * 0.03 * scale);
+            const pDir = radial.clone().addScaledVector(faceNorm, (ring === 0 ? -0.08 : 0.06)).normalize();
+            b.addPetal3D(pOrigin, pDir, faceNorm, (1.02 - ring * 0.1) * scale, 0.16 * scale, 0.42 + ring * 0.08, pal, {
+              recurve: 0.16,
+              cup: 0.08,
+              notched: true,
+              seed: ring * 30 + i
+            });
+          }
+        }
+
+        // 3D Domed Fibonacci Disc (520 florets)
+        const golden = Math.PI * (3 - Math.sqrt(5));
+        const discCount = 520;
+        const maxR = 0.48 * scale;
+        for (let i = 0; i < discCount; i++) {
+          const frac = i / discCount;
+          const r = Math.sqrt(frac) * maxR;
+          const a = i * golden;
+          const domeZ = Math.cos(frac * Math.PI * 0.5) * 0.16 * scale;
+          const pt = p3
+            .clone()
+            .addScaledVector(right, Math.cos(a) * r)
+            .addScaledVector(up, Math.sin(a) * r)
+            .addScaledVector(faceNorm, domeZ);
+
+          const col =
+            frac < 0.48
+              ? new THREE.Color(0x7a3812)
+              : frac < 0.8
+              ? new THREE.Color(0xffcc33)
+              : new THREE.Color(0xd97724);
+          const sz = frac > 0.48 && frac < 0.8 ? 1.45 : 1.05;
+          b.addPoint(pt.x, pt.y, pt.z, col, sz, 0.4 + frac * 0.3);
+        }
+      }
+
+      // 5. LAVENDER (3D) - 7 slender stems with silvery-sage leaves & verticillaster whorls
+      function buildLavender(b, offset = new THREE.Vector3(), scale = 1) {
+        const spikes = [
+          { dx: -1.1, dz: 0.25, h: 3.1, lx: -0.45 },
+          { dx: -0.58, dz: -0.2, h: 3.55, lx: -0.22 },
+          { dx: -0.1, dz: 0.3, h: 3.8, lx: -0.04 },
+          { dx: 0.25, dz: -0.15, h: 3.9, lx: 0.08 },
+          { dx: 0.72, dz: 0.2, h: 3.45, lx: 0.28 },
+          { dx: 1.15, dz: -0.1, h: 3.0, lx: 0.48 }
+        ];
+
+        const colCal = new THREE.Color(0x6fb896);
+        const colV1 = new THREE.Color(0x9d6bff);
+        const colV2 = new THREE.Color(0xd79eff);
+
+        spikes.forEach((sp, sIdx) => {
+          const p0 = new THREE.Vector3(sp.dx * 0.22, -2.2, sp.dz * 0.2).multiplyScalar(scale).add(offset);
+          const p1 = new THREE.Vector3(sp.dx * 0.5, -2.2 + sp.h * 0.35, sp.dz * 0.5).multiplyScalar(scale).add(offset);
+          const p2 = new THREE.Vector3(sp.dx + sp.lx * 0.4, -2.2 + sp.h * 0.7, sp.dz).multiplyScalar(scale).add(offset);
+          const p3 = new THREE.Vector3(sp.dx + sp.lx, -2.2 + sp.h, sp.dz).multiplyScalar(scale).add(offset);
+
+          const curve = b.addStem(p0, p1, p2, p3, { color: 0x5ca885, tipColor: 0xa4dfc0, radius: 0.018, delayEnd: 0.4 });
+
+          for (let l = 0; l < 2; l++) {
+            const lp = curve.getPoint(0.22 + l * 0.16);
+            for (const side of [-1, 1]) {
+              b.addLeaf(lp, new THREE.Vector3(side * 0.45, 0.85, 0.15), new THREE.Vector3(0, 0, 1), 0.62 * scale, 0.06 * scale, 0.18);
+            }
+          }
+
+          const tiers = 12;
+          for (let tIdx = 0; tIdx < tiers; tIdx++) {
+            const frac = tIdx / (tiers - 1);
+            const pt = curve.getPoint(0.56 + frac * 0.44);
+            const r = (1 - frac * 0.55) * 0.14 * scale;
+            const d = 0.42 + frac * 0.36;
+            for (let f = 0; f < 7; f++) {
+              const a = (f / 7) * Math.PI * 2 + tIdx * 0.7;
+              const fx = pt.x + Math.cos(a) * r;
+              const fy = pt.y;
+              const fz = pt.z + Math.sin(a) * r;
+              b.addPoint(fx, fy - 0.03 * scale, fz, colCal, 0.9, d);
+              const cF = f % 2 === 0 ? colV1 : colV2;
+              b.addPoint(fx + Math.cos(a) * 0.04 * scale, fy + 0.02 * scale, fz + Math.sin(a) * 0.04 * scale, cF, (2.0 - frac * 0.6) * scale, d);
+            }
+          }
+        });
+      }
+
+      // 6. HYDRANGEA (3D) - Fibonacci sphere corymb of 38 4-petal florets
+      function buildHydrangea(b, offset = new THREE.Vector3(), scale = 1) {
+        const p0 = new THREE.Vector3(0, -2.2, 0).multiplyScalar(scale).add(offset);
+        const p1 = new THREE.Vector3(-0.15, -1.0, 0.1).multiplyScalar(scale).add(offset);
+        const p2 = new THREE.Vector3(0.12, 0.2, -0.05).multiplyScalar(scale).add(offset);
+        const p3 = new THREE.Vector3(0, 1.15, 0.05).multiplyScalar(scale).add(offset);
+
+        const curve = b.addStem(p0, p1, p2, p3, { radius: 0.036, delayEnd: 0.36 });
+
+        for (let l = 0; l < 2; l++) {
+          const lp = curve.getPoint(0.38 + l * 0.18);
+          const side = l === 0 ? -1 : 1;
+          b.addLeaf(lp, new THREE.Vector3(side * 0.85, 0.35, 0.25), new THREE.Vector3(0, 1, 0), 1.05 * scale, 0.42 * scale, 0.2 + l * 0.05, {
+            serrated: true
+          });
+        }
+
+        const count = 38;
+        const golden = Math.PI * (3 - Math.sqrt(5));
+        const domeCenter = p3.clone().add(new THREE.Vector3(0, 0.15 * scale, 0));
+        const domeR = 0.92 * scale;
+
+        for (let i = 0; i < count; i++) {
+          const frac = i / count;
+          // Distribute over upper hemisphere + slight wrap
+          const y = 1 - frac * 1.25;
+          const rSlice = Math.sqrt(Math.max(0, 1 - y * y));
+          const theta = i * golden;
+          const normal = new THREE.Vector3(Math.cos(theta) * rSlice, y, Math.sin(theta) * rSlice).normalize();
+          const fCenter = domeCenter.clone().addScaledVector(normal, domeR);
+
+          const ref = Math.abs(normal.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+          const t1 = new THREE.Vector3().crossVectors(normal, ref).normalize();
+          const t2 = new THREE.Vector3().crossVectors(normal, t1).normalize();
+
+          const pal =
+            i % 3 === 0
+              ? { base: 0x3b82f6, mid: 0x60a5fa, tip: 0xbfdbfe, rim: 0xdbeafe }
+              : i % 3 === 1
+              ? { base: 0x6366f1, mid: 0x818cf8, tip: 0xc7d2fe, rim: 0xe0e7ff }
+              : { base: 0x8b5cf6, mid: 0xa78bfa, tip: 0xddd6fe, rim: 0xf3e8ff };
+
+          const rot = i * 0.85;
+          for (let p = 0; p < 4; p++) {
+            const a = rot + (p * Math.PI) / 2;
+            const pDir = t1.clone().multiplyScalar(Math.cos(a)).addScaledVector(t2, Math.sin(a));
+            b.addPetal3D(fCenter, pDir, normal, 0.24 * scale, 0.13 * scale, 0.38 + frac * 0.35, pal, {
+              segsU: 8,
+              segsV: 3,
+              recurve: 0.12,
+              cup: 0.15,
+              seed: i * 7 + p
+            });
+          }
+          b.addPoint(fCenter.x, fCenter.y, fCenter.z, new THREE.Color(0xeef6ff), 1.2 * scale, 0.45 + frac * 0.3);
+        }
+      }
+
+      // 7. MIXED BOUQUET (3D)
+      function buildMixedBouquet(b) {
+        buildLavender(b, new THREE.Vector3(-1.15, -0.1, -0.35), 0.78);
+        buildSpiderLily(b, new THREE.Vector3(1.15, -0.15, -0.2), 0.76);
+        buildHydrangea(b, new THREE.Vector3(-0.68, -0.1, 0.45), 0.72);
+        buildRose(b, new THREE.Vector3(0.42, -0.05, 0.48), 0.82);
+        buildLily(b, new THREE.Vector3(-0.05, 0.05, 0.0), 0.86);
+
+        // Delicate 3D gypsophila (baby's breath) filler sprigs
+        const gCol = new THREE.Color(0xf0f6ff);
+        for (let i = 0; i < 48; i++) {
+          const a = i * 2.39996;
+          const r = 0.6 + (i % 5) * 0.32;
+          const gx = Math.cos(a) * r;
+          const gy = 0.1 + (i % 7) * 0.28;
+          const gz = Math.sin(a) * r * 0.7;
+          b.addPoint(gx, gy, gz, gCol, 1.35, 0.45 + (i / 48) * 0.35);
+        }
+      }
+
+      let currentGroup = null;
       let currentFlower = "spider-lily";
       let growthStart = performance.now();
       let autoCycle = false;
       let lastAutoSwitch = performance.now();
-      const GROWTH_DURATION = 5400;
-      const AUTO_INTERVAL = 9000;
+      const GROWTH_DURATION = 5200;
+      const AUTO_INTERVAL = 9500;
 
-      const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
-
-      const motes = Array.from({ length: 64 }, (_, i) => ({
-        x: Math.random(),
-        y: Math.random(),
-        r: 0.65 + Math.random() * 1.5,
-        vy: 0.007 + Math.random() * 0.017,
-        vx: (Math.random() - 0.5) * 0.008,
-        phase: Math.random() * Math.PI * 2,
-        hue: i % 3 === 0 ? "255, 224, 145" : i % 2 === 0 ? "255, 155, 195" : "150, 255, 195"
-      }));
-
-      function resize() {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = Math.floor(width * dpr);
-        canvas.height = Math.floor(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-
-      window.addEventListener("resize", resize);
-      resize();
-
-      window.addEventListener("pointermove", (e) => {
-        pointer.targetX = (e.clientX / Math.max(1, width) - 0.5) * 2;
-        pointer.targetY = (e.clientY / Math.max(1, height) - 0.5) * 2;
-      });
-
-      function seeded(seed) {
-        let s = seed % 2147483647;
-        if (s <= 0) s += 2147483646;
-        return () => {
-          s = (s * 16807) % 2147483647;
-          return (s - 1) / 2147483646;
-        };
-      }
-
-      function clamp01(v) {
-        return v < 0 ? 0 : v > 1 ? 1 : v;
-      }
-
-      function easeOutCubic(t) {
-        const u = 1 - clamp01(t);
-        return 1 - u * u * u;
-      }
-
-      function subProgress(globalT, start, end) {
-        return clamp01((globalT - start) / (end - start));
-      }
-
-      function cubicPoint(p0, p1, p2, p3, t) {
-        const u = 1 - t;
-        const tt = t * t;
-        const uu = u * u;
-        return {
-          x: uu * u * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + tt * t * p3.x,
-          y: uu * u * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + tt * t * p3.y
-        };
-      }
-
-      function cubicTangent(p0, p1, p2, p3, t) {
-        const u = 1 - t;
-        return {
-          x: 3 * u * u * (p1.x - p0.x) + 6 * u * t * (p2.x - p1.x) + 3 * t * t * (p3.x - p2.x),
-          y: 3 * u * u * (p1.y - p0.y) + 6 * u * t * (p2.y - p1.y) + 3 * t * t * (p3.y - p2.y)
-        };
-      }
-
-      function drawPoint(x, y, radius, color, alpha = 1) {
-        if (alpha <= 0.01 || radius <= 0.05) return;
-        ctx.fillStyle = `rgba(${color}, ${alpha})`;
-        ctx.beginPath();
-        ctx.arc(x, y, radius, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      function drawGlowingPoint(x, y, radius, color, alpha = 1) {
-        if (alpha <= 0.01) return;
-        drawPoint(x, y, radius * 2.6, color, alpha * 0.14);
-        drawPoint(x, y, radius, color, alpha);
-      }
-
-      // Realistic tapered stem with optional thorns and node rings
-      function drawPointLineStem(p0, p1, p2, p3, progress, time, options = {}) {
-        if (progress <= 0.005) return { tip: p0, angle: -Math.PI / 2, sample: () => p0 };
-        const steps = options.steps || 60;
-        const color = options.color || "64, 195, 112";
-        const highlight = options.highlight || "152, 245, 185";
-        const maxWidth = options.width || 2.4;
-        const swayAmp = options.sway ?? 8;
-        const phase = options.phase || 0;
-        const thorns = options.thorns || false;
-
-        const maxIdx = Math.floor(steps * progress);
-        let prev = null;
-        let tip = p0;
-        let lastTan = { x: 0, y: -1 };
-
-        const sample = (t) => {
-          const sway = Math.sin(time * 1.35 + t * 2.3 + phase) * swayAmp * t * t;
-          const pt = cubicPoint(p0, p1, p2, p3, t);
-          pt.x += sway + pointer.x * 10 * t * t;
-          pt.y += pointer.y * 4 * t;
-          return pt;
-        };
-
-        for (let i = 0; i <= maxIdx; i++) {
-          const t = i / steps;
-          const pt = sample(t);
-
-          if (prev) {
-            ctx.strokeStyle = `rgba(${color}, ${0.46 + 0.28 * (1 - t * 0.4)})`;
-            ctx.lineWidth = maxWidth * (1 - t * 0.42);
-            ctx.beginPath();
-            ctx.moveTo(prev.x, prev.y);
-            ctx.lineTo(pt.x, pt.y);
-            ctx.stroke();
-          }
-
-          if (i % 2 === 0) {
-            const pulse = 0.72 + 0.28 * Math.sin(time * 2.4 + i * 0.35);
-            drawPoint(pt.x, pt.y, (1.0 - t * 0.25) * pulse, highlight, 0.65);
-          }
-
-          // Curved rose thorns along stem
-          if (thorns && i > 8 && i < steps - 8 && i % 9 === 0) {
-            const tan = cubicTangent(p0, p1, p2, p3, t);
-            const baseAng = Math.atan2(tan.y, tan.x);
-            const side = (i / 9) % 2 === 0 ? 1 : -1;
-            const tAng = baseAng + side * 1.15;
-            const tLen = maxWidth * 2.8;
-            ctx.beginPath();
-            ctx.moveTo(pt.x, pt.y);
-            ctx.quadraticCurveTo(
-              pt.x + Math.cos(tAng - side * 0.3) * tLen * 0.6,
-              pt.y + Math.sin(tAng - side * 0.3) * tLen * 0.6,
-              pt.x + Math.cos(tAng + side * 0.35) * tLen,
-              pt.y + Math.sin(tAng + side * 0.35) * tLen
-            );
-            ctx.strokeStyle = `rgba(195, 110, 120, 0.65)`;
-            ctx.lineWidth = 1.0;
-            ctx.stroke();
-          }
-
-          prev = pt;
-          tip = pt;
-          if (i === maxIdx) {
-            lastTan = cubicTangent(p0, p1, p2, p3, t);
-          }
-        }
-
-        return { tip, angle: Math.atan2(lastTan.y, lastTan.x), sample };
-      }
-
-      // Botanically detailed leaf with curved midrib, pinnate veins & optional serration
-      function drawRealisticLeaf(x, y, angle, length, widthLeaf, progress, time, options = {}) {
-        if (progress <= 0.02) return;
-        const p = easeOutCubic(progress);
-        const len = length * p;
-        const wid = widthLeaf * p;
-        const color = options.color || "58, 192, 112";
-        const edgeColor = options.edgeColor || "145, 240, 182";
-        const serrated = options.serrated || false;
-        const curve = options.curve ?? 0.14;
-        const sway = Math.sin(time * 1.6 + x * 0.02) * 0.045;
-
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(angle + sway);
-
-        const segs = 28;
-        const midY = (t) => Math.sin(t * Math.PI) * len * curve;
-
-        // Draw curved midrib
-        ctx.beginPath();
-        for (let i = 0; i <= segs; i++) {
-          const t = i / segs;
-          const px = t * len;
-          const py = midY(t);
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.strokeStyle = `rgba(${edgeColor}, ${0.52 * p})`;
-        ctx.lineWidth = 1.15;
-        ctx.stroke();
-
-        // Upper & lower leaf margins with optional serration
-        const drawMargin = (sign) => {
-          ctx.beginPath();
-          for (let i = 0; i <= segs; i++) {
-            const t = i / segs;
-            const px = t * len;
-            const tooth = serrated && i > 3 && i < segs - 2 ? (i % 2 === 0 ? 1.1 : 0.9) : 1;
-            const env = Math.sin(Math.pow(t, 0.78) * Math.PI) * (1 - t * 0.22);
-            const py = midY(t) + sign * env * wid * tooth;
-            if (i === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-
-            if (i % 3 === 0 && i > 0) {
-              drawPoint(px, py, 0.85, edgeColor, 0.68 * p);
-            }
-          }
-          ctx.strokeStyle = `rgba(${color}, ${0.58 * p})`;
-          ctx.lineWidth = 1.1;
-          ctx.stroke();
-        };
-
-        drawMargin(1);
-        drawMargin(-1);
-
-        // Pinnate lateral veins branching from midrib
-        const veinCount = 5;
-        for (let v = 1; v <= veinCount; v++) {
-          const vt = v / (veinCount + 1);
-          const vx = vt * len;
-          const vy = midY(vt);
-          const vw = Math.sin(Math.pow(vt, 0.78) * Math.PI) * (1 - vt * 0.22) * wid * 0.85;
-          for (const sign of [-1, 1]) {
-            ctx.beginPath();
-            ctx.moveTo(vx, vy);
-            ctx.quadraticCurveTo(
-              vx + len * 0.08,
-              vy + sign * vw * 0.55,
-              vx + len * 0.14,
-              vy + sign * vw
-            );
-            ctx.strokeStyle = `rgba(${edgeColor}, ${0.26 * p})`;
-            ctx.lineWidth = 0.75;
-            ctx.stroke();
-          }
-        }
-
-        // Fine interior stippling
-        const rand = seeded(Math.floor(x * 11 + y * 5 + len));
-        for (let i = 0; i < 14; i++) {
-          const t = 0.15 + rand() * 0.72;
-          const px = t * len;
-          const maxW = Math.sin(Math.pow(t, 0.78) * Math.PI) * (1 - t * 0.22) * wid * 0.7;
-          const py = midY(t) + (rand() - 0.5) * 2 * maxW;
-          drawPoint(px, py, 0.75, edgeColor, 0.36 * p);
-        }
-
-        ctx.restore();
-      }
-
-      // Realistic botanical petal with curved midrib, ruffled margin, feathered veins & throat spots
-      function drawRealisticPetal(cx, cy, angle, length, widthPetal, progress, time, palette, opts = {}) {
-        if (progress <= 0.01) return;
-        const p = easeOutCubic(progress);
-        const len = length * p;
-        const wid = widthPetal * p;
-        const seedVal = opts.seed || 1;
-        const bend = opts.bend || 0; // curvature along petal length
-        const ruffleAmp = opts.ruffle || 0;
-        const ruffleFreq = opts.ruffleFreq || 5;
-        const notchedTip = opts.notched || false;
-        const spots = opts.spots || false;
-        const depthAlpha = opts.depthAlpha ?? 1;
-        const curl = Math.sin(time * 1.45 + seedVal) * 0.03;
-
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(angle + curl);
-
-        const segs = 30;
-        const midOffset = (t) => Math.sin(t * Math.PI * 0.85) * len * bend;
-        const profileWidth = (t) => {
-          let base = Math.sin(Math.pow(t, 0.68) * Math.PI);
-          if (notchedTip && t > 0.88) {
-            base *= 1 - (t - 0.88) * 3.5;
-          }
-          const ruffle = ruffleAmp ? Math.sin(t * Math.PI * ruffleFreq + seedVal) * ruffleAmp * t : 0;
-          return base * wid + ruffle * p;
-        };
-
-        const drawMargin = (sign) => {
-          ctx.beginPath();
-          for (let i = 0; i <= segs; i++) {
-            const t = i / segs;
-            const px = t * len;
-            const py = midOffset(t) + sign * profileWidth(t);
-            if (i === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-
-            if (i % 2 === 0 && i > 1) {
-              const twinkle = 0.72 + 0.28 * Math.sin(time * 2.8 + i + seedVal);
-              const col = t > 0.65 ? palette.tipRim || palette.rim : palette.rim;
-              drawPoint(px, py, 0.95 * twinkle, col, 0.78 * p * depthAlpha);
-            }
-          }
-          ctx.strokeStyle = `rgba(${palette.stroke}, ${0.65 * p * depthAlpha})`;
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
-        };
-
-        drawMargin(1);
-        drawMargin(-1);
-
-        // Central raised midrib
-        ctx.beginPath();
-        for (let i = 0; i <= 18; i++) {
-          const t = i / 18;
-          const px = t * len * 0.94;
-          const py = midOffset(t);
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.strokeStyle = `rgba(${palette.vein}, ${0.42 * p * depthAlpha})`;
-        ctx.lineWidth = 1.05;
-        ctx.stroke();
-
-        // Feathered secondary veins
-        for (let v = -2; v <= 2; v++) {
-          if (v === 0) continue;
-          ctx.beginPath();
-          for (let i = 0; i <= 14; i++) {
-            const t = i / 14;
-            const px = t * len * 0.88;
-            const py = midOffset(t) + (v / 2.6) * profileWidth(t) * 0.78;
-            if (i === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-          }
-          ctx.strokeStyle = `rgba(${palette.vein}, ${0.22 * p * depthAlpha})`;
-          ctx.lineWidth = 0.75;
-          ctx.stroke();
-        }
-
-        // Stippled interior shading + optional lily nectar spots
-        const rand = seeded(seedVal * 97 + 17);
-        const dots = opts.dots || 22;
-        for (let i = 0; i < dots; i++) {
-          const t = 0.08 + rand() * 0.82;
-          const px = t * len;
-          const maxW = Math.abs(profileWidth(t)) * 0.82;
-          const py = midOffset(t) + (rand() - 0.5) * 2 * maxW;
-          const glow = 0.58 + 0.42 * Math.sin(time * 2.5 + i + seedVal);
-
-          if (spots && t < 0.56 && rand() > 0.45) {
-            drawPoint(px, py, (1.1 + rand() * 0.8), palette.spot || "210, 20, 85", 0.82 * p * depthAlpha);
-          } else {
-            const col = t < 0.25 && palette.throat ? palette.throat : i % 3 === 0 ? palette.rim : palette.fill;
-            drawPoint(px, py, 0.8 + rand() * 0.65, col, 0.54 * p * glow * depthAlpha);
-          }
-        }
-
-        ctx.restore();
-      }
-
-      // Green calyx / sepals beneath flower head
-      function drawCalyx(x, y, angle, size, progress) {
-        if (progress <= 0.05) return;
-        const p = easeOutCubic(progress);
-        for (let i = -2; i <= 2; i++) {
-          const a = angle + i * 0.34;
-          const len = size * (1 - Math.abs(i) * 0.12) * p;
-          ctx.beginPath();
-          ctx.moveTo(x, y);
-          ctx.quadraticCurveTo(
-            x + Math.cos(a) * len * 0.6,
-            y + Math.sin(a) * len * 0.6,
-            x + Math.cos(a + i * 0.08) * len,
-            y + Math.sin(a + i * 0.08) * len
-          );
-          ctx.strokeStyle = `rgba(85, 205, 125, ${0.65 * p})`;
-          ctx.lineWidth = 1.4;
-          ctx.stroke();
-        }
-      }
-
-      // 1. RED SPIDER LILY (Lycoris radiata)
-      function renderSpiderLily(cx, baseY, scale, gT, time, offsetPhase = 0) {
-        const stemT = easeOutCubic(subProgress(gT, 0.0, 0.42));
-        const budT = easeOutCubic(subProgress(gT, 0.28, 0.5));
-        const bloomT = easeOutCubic(subProgress(gT, 0.4, 0.96));
-
-        const stems = [
-          { dx: -scale * 62, h: scale * 255, lean: -scale * 42, phase: 0.4 + offsetPhase, hs: 0.86 },
-          { dx: scale * 8, h: scale * 310, lean: scale * 16, phase: 1.2 + offsetPhase, hs: 1.06 },
-          { dx: scale * 72, h: scale * 238, lean: scale * 48, phase: 2.1 + offsetPhase, hs: 0.82 }
-        ];
-
-        for (let sIdx = 0; sIdx < stems.length; sIdx++) {
-          const st = stems[sIdx];
-          const p0 = { x: cx + st.dx * 0.35, y: baseY };
-          const p1 = { x: cx + st.dx * 0.62, y: baseY - st.h * 0.35 };
-          const p2 = { x: cx + st.dx + st.lean * 0.4, y: baseY - st.h * 0.72 };
-          const p3 = { x: cx + st.dx + st.lean, y: baseY - st.h };
-
-          const localStemT = clamp01(stemT * 1.15 - sIdx * 0.08);
-          const { tip } = drawPointLineStem(p0, p1, p2, p3, localStemT, time, {
-            color: "68, 208, 118",
-            highlight: "160, 250, 185",
-            width: 2.3 * scale,
-            phase: st.phase
-          });
-
-          if (localStemT > 0.2) {
-            drawRealisticLeaf(p0.x, p0.y - 6, -Math.PI / 2 - 0.52 + sIdx * 0.22, 92 * scale, 8 * scale, localStemT, time, { curve: -0.1 });
-            drawRealisticLeaf(p0.x, p0.y - 6, -Math.PI / 2 + 0.5 - sIdx * 0.14, 84 * scale, 7.5 * scale, localStemT, time, { curve: 0.1 });
-          }
-
-          if (budT <= 0.02) continue;
-          const hs = scale * st.hs;
-
-          // Spathe bracts at umbel base
-          drawCalyx(tip.x, tip.y + 4 * hs, -Math.PI / 2, 16 * hs, budT);
-
-          if (bloomT < 0.75) {
-            const budAlpha = (1 - bloomT * 0.9) * budT;
-            drawGlowingPoint(tip.x, tip.y - 5 * hs, 5.2 * hs * budT, "255, 60, 50", budAlpha * 0.65);
-            drawGlowingPoint(tip.x, tip.y - 9 * hs, 3.0 * hs * budT, "255, 205, 85", budAlpha * 0.45);
-          }
-
-          if (bloomT <= 0.02) continue;
-
-          const floretCount = 6;
-          for (let f = 0; f < floretCount; f++) {
-            const baseAng = -Math.PI / 2 + ((f - (floretCount - 1) / 2) / floretCount) * Math.PI * 1.38;
-            const fx = tip.x + Math.cos(baseAng) * 9 * hs * bloomT;
-            const fy = tip.y + Math.sin(baseAng) * 9 * hs * bloomT;
-            const depth = f === 0 || f === floretCount - 1 ? 0.78 : 1.0;
-
-            // Ruffled, recurved ribbon-like petals
-            for (let p = -1; p <= 1; p++) {
-              const pAng = baseAng + p * 0.44;
-              drawRealisticPetal(
-                fx,
-                fy,
-                pAng,
-                48 * hs,
-                6.8 * hs,
-                bloomT,
-                time,
-                {
-                  stroke: "255, 48, 45",
-                  rim: "255, 125, 95",
-                  tipRim: "255, 195, 145",
-                  vein: "255, 180, 110",
-                  fill: "240, 35, 38",
-                  throat: "180, 20, 30"
-                },
-                {
-                  seed: sIdx * 31 + f * 7 + p,
-                  bend: p * 0.14,
-                  ruffle: 2.2 * hs,
-                  ruffleFreq: 6,
-                  depthAlpha: depth,
-                  dots: 14
-                }
-              );
-            }
-
-            // Long arching stamens + central pistil with bilobed golden anthers
-            const stamenCount = 6;
-            for (let m = 0; m < stamenCount; m++) {
-              const mAng = baseAng + (m - 2.5) * 0.21 + Math.sin(time * 1.5 + m + f) * 0.045;
-              const isPistil = m === 2;
-              const len = (isPistil ? 94 : 76 + (m % 2) * 14) * hs * bloomT;
-              const curlUp = -0.62;
-
-              const sp0 = { x: fx, y: fy };
-              const sp1 = {
-                x: fx + Math.cos(mAng) * len * 0.44,
-                y: fy + Math.sin(mAng) * len * 0.44 + 14 * hs * bloomT
-              };
-              const sp2 = {
-                x: fx + Math.cos(mAng + curlUp * 0.55) * len * 0.82,
-                y: fy + Math.sin(mAng + curlUp * 0.55) * len * 0.82
-              };
-              const sp3 = {
-                x: fx + Math.cos(mAng + curlUp) * len,
-                y: fy + Math.sin(mAng + curlUp) * len
-              };
-
-              ctx.beginPath();
-              const segs = 18;
-              let endPt = sp0;
-              for (let k = 0; k <= segs; k++) {
-                const t = k / segs;
-                const pt = cubicPoint(sp0, sp1, sp2, sp3, t);
-                if (k === 0) ctx.moveTo(pt.x, pt.y);
-                else ctx.lineTo(pt.x, pt.y);
-                if (k % 3 === 0 && k > 0) {
-                  drawPoint(pt.x, pt.y, 0.8 * hs, t > 0.72 ? "255, 205, 95" : "255, 75, 62", 0.72 * bloomT * depth);
-                }
-                endPt = pt;
-              }
-              ctx.strokeStyle = `rgba(255, 65, 58, ${0.62 * bloomT * depth})`;
-              ctx.lineWidth = isPistil ? 1.2 : 0.95;
-              ctx.stroke();
-
-              // Bilobed golden anther / stigma
-              const pulse = 0.82 + 0.22 * Math.sin(time * 3.2 + m + f);
-              if (isPistil) {
-                drawGlowingPoint(endPt.x, endPt.y, 1.9 * hs * pulse, "255, 165, 195", 0.9 * bloomT * depth);
-              } else {
-                const tipAng = mAng + curlUp + Math.PI / 2;
-                drawGlowingPoint(
-                  endPt.x + Math.cos(tipAng) * 1.4 * hs,
-                  endPt.y + Math.sin(tipAng) * 1.4 * hs,
-                  1.4 * hs * pulse,
-                  "255, 224, 98",
-                  0.92 * bloomT * depth
-                );
-                drawGlowingPoint(
-                  endPt.x - Math.cos(tipAng) * 1.4 * hs,
-                  endPt.y - Math.sin(tipAng) * 1.4 * hs,
-                  1.4 * hs * pulse,
-                  "255, 224, 98",
-                  0.92 * bloomT * depth
-                );
-              }
-            }
-          }
-        }
-      }
-
-      // 2. LILY (Lilium) - 3D-oriented 6-tepal lilies with nectar spots, versatile anthers & bud
-      function renderLily(cx, baseY, scale, gT, time, offsetPhase = 0) {
-        const stemT = easeOutCubic(subProgress(gT, 0.0, 0.45));
-        const bloomT = easeOutCubic(subProgress(gT, 0.34, 0.96));
-
-        const stems = [
-          { dx: -scale * 98, h: scale * 252, lean: -scale * 38, tilt: -0.42, hs: 0.9, phase: 0.2 + offsetPhase },
-          { dx: scale * 6, h: scale * 318, lean: -scale * 6, tilt: -0.06, hs: 1.08, phase: 1.1 + offsetPhase },
-          { dx: scale * 96, h: scale * 268, lean: scale * 40, tilt: 0.36, hs: 0.92, phase: 2.0 + offsetPhase }
-        ];
-
-        const lilyPalette = {
-          stroke: "255, 105, 162",
-          rim: "255, 220, 238",
-          tipRim: "255, 245, 250",
-          vein: "255, 155, 200",
-          fill: "245, 78, 140",
-          throat: "175, 255, 165",
-          spot: "185, 18, 78"
-        };
-
-        for (let sIdx = 0; sIdx < stems.length; sIdx++) {
-          const st = stems[sIdx];
-          const p0 = { x: cx + st.dx * 0.24, y: baseY };
-          const p1 = { x: cx + st.dx * 0.54, y: baseY - st.h * 0.35 };
-          const p2 = { x: cx + st.dx + st.lean * 0.4, y: baseY - st.h * 0.72 };
-          const p3 = { x: cx + st.dx + st.lean, y: baseY - st.h };
-
-          const localStem = clamp01(stemT * 1.15 - sIdx * 0.08);
-          const { tip, sample } = drawPointLineStem(p0, p1, p2, p3, localStem, time, {
-            color: "68, 204, 125",
-            highlight: "160, 250, 195",
-            width: 2.6 * scale,
-            phase: st.phase
-          });
-
-          if (localStem > 0.32) {
-            const l1 = sample(0.34);
-            const l2 = sample(0.55);
-            const l3 = sample(0.74);
-            drawRealisticLeaf(l1.x, l1.y, -Math.PI / 2 - 0.9, 82 * scale, 13 * scale, localStem, time, { curve: -0.15 });
-            drawRealisticLeaf(l2.x, l2.y, -Math.PI / 2 + 0.88, 76 * scale, 12.5 * scale, localStem, time, { curve: 0.15 });
-            drawRealisticLeaf(l3.x, l3.y, -Math.PI / 2 - 0.72, 62 * scale, 10 * scale, localStem, time, { curve: -0.12 });
-          }
-
-          // Unopened side bud on the center stem
-          if (sIdx === 1 && localStem > 0.78) {
-            const budBase = sample(0.78);
-            const budTip = { x: budBase.x + 26 * scale, y: budBase.y - 38 * scale };
-            ctx.beginPath();
-            ctx.moveTo(budBase.x, budBase.y);
-            ctx.lineTo(budTip.x, budTip.y);
-            ctx.strokeStyle = "rgba(90, 215, 135, 0.7)";
-            ctx.lineWidth = 1.5;
-            ctx.stroke();
-            drawRealisticPetal(budTip.x, budTip.y, -1.0, 28 * scale, 8 * scale, bloomT, time, lilyPalette, { seed: 99, dots: 10 });
-          }
-
-          if (bloomT <= 0.02) continue;
-          const hs = scale * st.hs;
-
-          // Back outer sepals (3) slightly narrower & dimmer for 3D depth
-          for (let p = 0; p < 3; p++) {
-            const ang = -Math.PI / 2 + st.tilt + (p * Math.PI * 2) / 3 + Math.PI / 3 + Math.sin(time * 1.1 + p) * 0.025;
-            drawRealisticPetal(tip.x, tip.y, ang, 76 * hs, 16 * hs, bloomT, time, lilyPalette, {
-              seed: sIdx * 40 + p * 2 + 1,
-              bend: 0.08 * (p - 1),
-              ruffle: 1.5 * hs,
-              spots: true,
-              depthAlpha: 0.78,
-              dots: 22
-            });
-          }
-
-          // Front inner petals (3) broader & brighter
-          for (let p = 0; p < 3; p++) {
-            const ang = -Math.PI / 2 + st.tilt + (p * Math.PI * 2) / 3 + Math.sin(time * 1.1 + p) * 0.025;
-            drawRealisticPetal(tip.x, tip.y, ang, 74 * hs, 21 * hs, bloomT, time, lilyPalette, {
-              seed: sIdx * 40 + p * 2,
-              bend: -0.06 * (p - 1),
-              ruffle: 2.0 * hs,
-              spots: true,
-              depthAlpha: 1.0,
-              dots: 26
-            });
-          }
-
-          // 6 curved filaments + versatile T-shaped anthers
-          for (let m = 0; m < 6; m++) {
-            const mAng = -Math.PI / 2 + st.tilt + (m - 2.5) * 0.34;
-            const mLen = 42 * hs * bloomT;
-            const cpx = tip.x + Math.cos(mAng) * mLen * 0.55;
-            const cpy = tip.y + Math.sin(mAng) * mLen * 0.55 + 6 * hs;
-            const mx = tip.x + Math.cos(mAng) * mLen;
-            const my = tip.y + Math.sin(mAng) * mLen;
-
-            ctx.beginPath();
-            ctx.moveTo(tip.x, tip.y);
-            ctx.quadraticCurveTo(cpx, cpy, mx, my);
-            ctx.strokeStyle = `rgba(210, 255, 165, ${0.58 * bloomT})`;
-            ctx.lineWidth = 1.0;
-            ctx.stroke();
-
-            // T-shaped anther bar
-            const barAng = mAng + Math.PI / 2;
-            const barLen = 4.2 * hs * bloomT;
-            ctx.beginPath();
-            ctx.moveTo(mx - Math.cos(barAng) * barLen, my - Math.sin(barAng) * barLen);
-            ctx.lineTo(mx + Math.cos(barAng) * barLen, my + Math.sin(barAng) * barLen);
-            ctx.strokeStyle = `rgba(255, 205, 70, ${0.95 * bloomT})`;
-            ctx.lineWidth = 2.2 * hs;
-            ctx.stroke();
-            drawGlowingPoint(mx, my, 1.8 * hs, "255, 224, 95", 0.85 * bloomT);
-          }
-
-          // Central pistil & green-white stigma
-          const pAng = -Math.PI / 2 + st.tilt;
-          const px = tip.x + Math.cos(pAng) * 48 * hs * bloomT;
-          const py = tip.y + Math.sin(pAng) * 48 * hs * bloomT;
-          ctx.beginPath();
-          ctx.moveTo(tip.x, tip.y);
-          ctx.lineTo(px, py);
-          ctx.strokeStyle = `rgba(180, 255, 180, ${0.7 * bloomT})`;
-          ctx.lineWidth = 1.3;
-          ctx.stroke();
-          drawGlowingPoint(px, py, 2.6 * hs, "230, 255, 210", 0.95 * bloomT);
-        }
-      }
-
-      // 3. ROSE - thorny stems, compound serrated leaves, calyx & 22-petal golden-spiral cup
-      function renderRose(cx, baseY, scale, gT, time) {
-        const stemT = easeOutCubic(subProgress(gT, 0.0, 0.45));
-        const bloomT = easeOutCubic(subProgress(gT, 0.34, 0.96));
-
-        const stems = [
-          { dx: -scale * 76, h: scale * 245, lean: -scale * 24, hs: 0.82, phase: 0.3 },
-          { dx: 0, h: scale * 308, lean: scale * 8, hs: 1.1, phase: 1.0 },
-          { dx: scale * 80, h: scale * 238, lean: scale * 26, hs: 0.78, phase: 1.9 }
-        ];
-
-        for (let sIdx = 0; sIdx < stems.length; sIdx++) {
-          const st = stems[sIdx];
-          const p0 = { x: cx + st.dx * 0.26, y: baseY };
-          const p1 = { x: cx + st.dx * 0.5, y: baseY - st.h * 0.35 };
-          const p2 = { x: cx + st.dx + st.lean * 0.45, y: baseY - st.h * 0.7 };
-          const p3 = { x: cx + st.dx + st.lean, y: baseY - st.h };
-
-          const localStem = clamp01(stemT * 1.15 - sIdx * 0.08);
-          const { tip, sample } = drawPointLineStem(p0, p1, p2, p3, localStem, time, {
-            color: "60, 192, 112",
-            highlight: "145, 240, 178",
-            width: 2.5 * scale,
-            phase: st.phase,
-            thorns: true
-          });
-
-          // Compound serrated rose leaves (main leaflet + 2 side leaflets)
-          if (localStem > 0.35) {
-            const l1 = sample(0.42);
-            const l2 = sample(0.64);
-            drawRealisticLeaf(l1.x, l1.y, -Math.PI / 2 - 0.92, 56 * scale, 18 * scale, localStem, time, { serrated: true });
-            drawRealisticLeaf(l1.x - 10 * scale, l1.y - 6 * scale, -Math.PI / 2 - 1.35, 36 * scale, 12 * scale, localStem, time, { serrated: true });
-            drawRealisticLeaf(l2.x, l2.y, -Math.PI / 2 + 0.92, 52 * scale, 17 * scale, localStem, time, { serrated: true });
-            drawRealisticLeaf(l2.x + 10 * scale, l2.y - 6 * scale, -Math.PI / 2 + 1.35, 34 * scale, 11 * scale, localStem, time, { serrated: true });
-          }
-
-          if (bloomT <= 0.02) continue;
-          const hs = scale * st.hs;
-
-          // Sepal calyx beneath rose
-          drawCalyx(tip.x, tip.y + 4 * hs, Math.PI / 2, 22 * hs, bloomT);
-
-          // 22 petals arranged in golden-angle spiral from outer recurved to tight velvet heart
-          const totalPetals = 22;
-          const golden = Math.PI * (3 - Math.sqrt(5));
-          for (let p = 0; p < totalPetals; p++) {
-            const frac = p / (totalPetals - 1); // 0 = outer, 1 = inner core
-            const petalT = easeOutCubic(subProgress(bloomT, frac * 0.38, 1.0));
-            if (petalT <= 0.01) continue;
-
-            const ang = p * golden + sIdx * 1.1 + Math.sin(time * 1.1 + p * 0.2) * 0.025;
-            const orbit = (1 - frac) * 18 * hs * petalT;
-            const px = tip.x + Math.cos(ang) * orbit;
-            const py = tip.y - 6 * hs + Math.sin(ang) * orbit * 0.72;
-            const len = (44 - frac * 28) * hs;
-            const wid = (27 - frac * 14) * hs;
-
-            const stroke = frac > 0.65 ? "255, 130, 165" : frac > 0.3 ? "255, 72, 115" : "235, 42, 82";
-            const rim = frac > 0.65 ? "255, 225, 235" : "255, 175, 200";
-            drawRealisticPetal(
-              px,
-              py,
-              ang,
-              len,
-              wid,
-              petalT,
-              time,
-              { stroke, rim, tipRim: "255, 235, 240", vein: rim, fill: stroke, throat: "150, 18, 52" },
-              { seed: sIdx * 60 + p, notched: frac < 0.55, depthAlpha: 0.72 + frac * 0.28, dots: 16 }
-            );
-          }
-
-          drawGlowingPoint(tip.x, tip.y - 6 * hs, 2.8 * hs, "255, 220, 195", 0.85 * bloomT);
-        }
-      }
-
-      // 4. SUNFLOWER - involucral bracts, 32 grooved ray petals, 3-zone Fibonacci disc
-      function renderSunflower(cx, baseY, scale, gT, time) {
-        const stemT = easeOutCubic(subProgress(gT, 0.0, 0.45));
-        const bloomT = easeOutCubic(subProgress(gT, 0.34, 0.96));
-
-        const p0 = { x: cx - scale * 12, y: baseY };
-        const p1 = { x: cx - scale * 18, y: baseY - scale * 112 };
-        const p2 = { x: cx + scale * 16, y: baseY - scale * 222 };
-        const p3 = { x: cx + scale * 6, y: baseY - scale * 302 };
-
-        const { tip, sample } = drawPointLineStem(p0, p1, p2, p3, stemT, time, {
-          color: "74, 198, 108",
-          highlight: "155, 242, 172",
-          width: 3.6 * scale
-        });
-
-        if (stemT > 0.3) {
-          const l1 = sample(0.35);
-          const l2 = sample(0.62);
-          drawRealisticLeaf(l1.x, l1.y, -Math.PI / 2 - 0.95, 96 * scale, 34 * scale, stemT, time, { serrated: true });
-          drawRealisticLeaf(l2.x, l2.y, -Math.PI / 2 + 0.92, 88 * scale, 30 * scale, stemT, time, { serrated: true });
-        }
-
-        if (bloomT <= 0.02) return;
-
-        // Ring of green involucral bracts behind petals
-        for (let b = 0; b < 16; b++) {
-          const ang = (b / 16) * Math.PI * 2;
-          drawRealisticLeaf(
-            tip.x + Math.cos(ang) * 32 * scale * bloomT,
-            tip.y + Math.sin(ang) * 32 * scale * bloomT,
-            ang,
-            26 * scale,
-            8 * scale,
-            bloomT,
-            time
-          );
-        }
-
-        // Two staggered rings of notched, grooved golden ray petals
-        const rings = [
-          { count: 18, len: 88 * scale, wid: 13 * scale, offset: 0, stroke: "255, 172, 28", rim: "255, 232, 125", depth: 0.82 },
-          { count: 18, len: 78 * scale, wid: 12 * scale, offset: Math.PI / 18, stroke: "255, 208, 52", rim: "255, 248, 175", depth: 1.0 }
-        ];
-
-        for (let r = 0; r < rings.length; r++) {
-          const ring = rings[r];
-          for (let i = 0; i < ring.count; i++) {
-            const ang = (i / ring.count) * Math.PI * 2 + ring.offset + Math.sin(time * 1.1 + i * 0.25) * 0.02;
-            const startR = 30 * scale * bloomT;
-            drawRealisticPetal(
-              tip.x + Math.cos(ang) * startR,
-              tip.y + Math.sin(ang) * startR,
-              ang,
-              ring.len,
-              ring.wid,
-              bloomT,
-              time,
-              {
-                stroke: ring.stroke,
-                rim: ring.rim,
-                tipRim: "255, 250, 195",
-                vein: "255, 215, 95",
-                fill: "245, 155, 22",
-                throat: "215, 95, 15"
-              },
-              { seed: r * 30 + i, notched: true, depthAlpha: ring.depth, dots: 16 }
-            );
-          }
-        }
-
-        // 3-zone Fibonacci phyllotaxis seed disc (240 florets)
-        const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-        const seedCount = 240;
-        const maxR = 39 * scale * bloomT;
-        for (let i = 0; i < seedCount; i++) {
-          const frac = i / seedCount;
-          const r = Math.sqrt(frac) * maxR;
-          const a = i * goldenAngle + time * 0.08;
-          const sx = tip.x + Math.cos(a) * r;
-          const sy = tip.y + Math.sin(a) * r;
-
-          let col = "145, 72, 28"; // dark center
-          let rad = 1.05;
-          if (frac > 0.52 && frac < 0.82) {
-            col = "255, 210, 72"; // bright pollen ring
-            rad = 1.35;
-          } else if (frac >= 0.82) {
-            col = "215, 125, 42"; // outer seed rim
-            rad = 1.2;
-          }
-          drawPoint(sx, sy, rad * scale, col, 0.88 * bloomT);
-        }
-      }
-
-      // 5. LAVENDER - silvery-sage stems, linear opposite leaves & calyx+corolla floret whorls
-      function renderLavender(cx, baseY, scale, gT, time) {
-        const stemT = easeOutCubic(subProgress(gT, 0.0, 0.48));
-        const bloomT = easeOutCubic(subProgress(gT, 0.32, 0.96));
-
-        const spikes = [
-          { dx: -scale * 98, h: scale * 265, lean: -scale * 42, phase: 0.2 },
-          { dx: -scale * 48, h: scale * 302, lean: -scale * 18, phase: 0.8 },
-          { dx: 0, h: scale * 328, lean: scale * 4, phase: 1.4 },
-          { dx: scale * 50, h: scale * 298, lean: scale * 22, phase: 2.0 },
-          { dx: scale * 98, h: scale * 258, lean: scale * 44, phase: 2.6 }
-        ];
-
-        for (let sIdx = 0; sIdx < spikes.length; sIdx++) {
-          const sp = spikes[sIdx];
-          const p0 = { x: cx + sp.dx * 0.22, y: baseY };
-          const p1 = { x: cx + sp.dx * 0.5, y: baseY - sp.h * 0.35 };
-          const p2 = { x: cx + sp.dx + sp.lean * 0.4, y: baseY - sp.h * 0.7 };
-          const p3 = { x: cx + sp.dx + sp.lean, y: baseY - sp.h };
-
-          const localStem = clamp01(stemT * 1.15 - sIdx * 0.06);
-          const { sample } = drawPointLineStem(p0, p1, p2, p3, localStem, time, {
-            color: "105, 198, 152",
-            highlight: "185, 240, 212",
-            width: 1.8 * scale,
-            phase: sp.phase
-          });
-
-          // Opposite pairs of narrow silvery-sage leaves
-          if (localStem > 0.35) {
-            for (const lt of [0.22, 0.42]) {
-              const lp = sample(lt);
-              drawRealisticLeaf(lp.x, lp.y, -Math.PI / 2 - 0.42, 54 * scale, 5 * scale, localStem, time, {
-                color: "105, 195, 155",
-                edgeColor: "195, 242, 220"
-              });
-              drawRealisticLeaf(lp.x, lp.y, -Math.PI / 2 + 0.42, 54 * scale, 5 * scale, localStem, time, {
-                color: "105, 195, 155",
-                edgeColor: "195, 242, 220"
-              });
-            }
-          }
-
-          if (bloomT <= 0.02) continue;
-
-          // Interrupted verticillaster whorls of calyx + two-lipped violet florets
-          const tiers = 10;
-          for (let tIdx = 0; tIdx < tiers; tIdx++) {
-            const tierFrac = tIdx / (tiers - 1);
-            const curveT = 0.58 + tierFrac * 0.42;
-            const tierReveal = easeOutCubic(subProgress(bloomT, tierFrac * 0.45, 1.0));
-            if (tierReveal <= 0.02) continue;
-
-            const pt = sample(curveT);
-            const clusterSize = (1 - tierFrac * 0.5) * 13 * scale * tierReveal;
-            const floretsInTier = 6;
-            for (let f = 0; f < floretsInTier; f++) {
-              const ang = (f / floretsInTier) * Math.PI * 2 + tIdx * 0.75;
-              const cxF = pt.x + Math.cos(ang) * clusterSize * 0.55;
-              const cyF = pt.y + Math.sin(ang) * clusterSize * 0.35;
-              // Tiny calyx dot + glowing violet corolla petal
-              drawPoint(cxF, cyF + 2 * scale, 1.1 * scale * tierReveal, "120, 175, 150", 0.7 * tierReveal);
-              drawGlowingPoint(
-                cxF + Math.cos(ang) * 3.5 * scale,
-                cyF - 2.5 * scale,
-                (1.9 - tierFrac * 0.65) * scale * tierReveal,
-                f % 2 === 0 ? "175, 115, 255" : "220, 158, 255",
-                0.85 * tierReveal
-              );
-            }
-          }
-        }
-      }
-
-      // 6. HYDRANGEA - serrated veined leaves & 3D depth-shaded 4-sepal florets
-      function renderHydrangea(cx, baseY, scale, gT, time) {
-        const stemT = easeOutCubic(subProgress(gT, 0.0, 0.44));
-        const bloomT = easeOutCubic(subProgress(gT, 0.32, 0.96));
-
-        const p0 = { x: cx, y: baseY };
-        const p1 = { x: cx - scale * 18, y: baseY - scale * 102 };
-        const p2 = { x: cx + scale * 14, y: baseY - scale * 202 };
-        const p3 = { x: cx, y: baseY - scale * 272 };
-
-        const { tip, sample } = drawPointLineStem(p0, p1, p2, p3, stemT, time, {
-          color: "68, 202, 128",
-          highlight: "155, 245, 190",
-          width: 2.9 * scale
-        });
-
-        if (stemT > 0.32) {
-          const l1 = sample(0.42);
-          const l2 = sample(0.56);
-          drawRealisticLeaf(l1.x, l1.y, -Math.PI / 2 - 0.95, 92 * scale, 36 * scale, stemT, time, { serrated: true });
-          drawRealisticLeaf(l2.x, l2.y, -Math.PI / 2 + 0.95, 92 * scale, 36 * scale, stemT, time, { serrated: true });
-        }
-
-        if (bloomT <= 0.02) return;
-
-        const rand = seeded(404);
-        const floretCount = 26;
-        for (let i = 0; i < floretCount; i++) {
-          const frac = i / floretCount;
-          const a = i * 2.39996;
-          const r = Math.sqrt(frac) * 86 * scale;
-          const fx = tip.x + Math.cos(a) * r + Math.sin(time * 1.4 + i) * 1.4;
-          const fy = tip.y - 18 * scale + Math.sin(a) * r * 0.82;
-          const reveal = easeOutCubic(subProgress(bloomT, frac * 0.45, 1.0));
-          if (reveal <= 0.02) continue;
-
-          // Depth shading: center/front florets slightly brighter than outer rim florets
-          const depth = 0.65 + (1 - Math.sqrt(frac)) * 0.35;
-          const baseRot = rand() * Math.PI;
-          const col = i % 3 === 0 ? "95, 175, 255" : i % 3 === 1 ? "142, 138, 255" : "188, 138, 255";
-          const rim = "198, 224, 255";
-
-          for (let p = 0; p < 4; p++) {
-            const pAng = baseRot + (p * Math.PI) / 2;
-            drawRealisticPetal(
-              fx,
-              fy,
-              pAng,
-              19 * scale,
-              10.5 * scale,
-              reveal,
-              time,
-              { stroke: col, rim, tipRim: "225, 240, 255", vein: rim, fill: col },
-              { seed: i * 10 + p, depthAlpha: depth, dots: 10 }
-            );
-          }
-
-          drawGlowingPoint(fx, fy, 1.25 * scale * reveal, "225, 242, 255", 0.6 * reveal * depth);
-        }
-      }
-
-      // 7. MIXED BOUQUET - balanced botanical arrangement + baby's breath filler sprigs
-      function renderMixedBouquet(cx, baseY, scale, gT, time) {
-        const s = scale * 0.88;
-        const fillerT = easeOutCubic(subProgress(gT, 0.25, 0.92));
-
-        // Delicate gypsophila (baby's breath) filler sprigs behind main blooms
-        if (fillerT > 0.05) {
-          const rand = seeded(777);
-          for (let b = 0; b < 18; b++) {
-            const bx = cx + (rand() - 0.5) * 260 * scale;
-            const by = baseY - (170 + rand() * 145) * scale;
-            drawGlowingPoint(bx, by, 1.5 * scale * fillerT, "245, 248, 255", 0.55 * fillerT);
-          }
-        }
-
-        renderLavender(cx - scale * 92, baseY, s * 0.82, gT, time);
-        renderSpiderLily(cx + scale * 92, baseY, s * 0.8, gT, time, 0.8);
-        renderHydrangea(cx - scale * 54, baseY, s * 0.74, gT, time);
-        renderRose(cx + scale * 34, baseY, s * 0.84, gT, time);
-        renderLily(cx - scale * 6, baseY, s * 0.88, gT, time, 1.5);
-      }
-
-      function setFlower(flower) {
+      function loadFlower(flower) {
         currentFlower = flower;
         growthStart = performance.now();
         lastAutoSwitch = performance.now();
         modeHeading.textContent = FLOWER_META[flower].label;
 
-        const buttons = selectorBar.querySelectorAll(".tab-btn");
-        buttons.forEach((btn) => {
+        selectorBar.querySelectorAll(".tab-btn").forEach((btn) => {
           btn.classList.toggle("active", btn.dataset.flower === flower);
         });
+
+        if (currentGroup) {
+          scene.remove(currentGroup);
+          currentGroup.traverse((obj) => {
+            if (obj.geometry) obj.geometry.dispose();
+          });
+        }
+
+        const builder = new BotanicalBuilder();
+        switch (flower) {
+          case "spider-lily":
+            buildSpiderLily(builder);
+            break;
+          case "lily":
+            buildLily(builder);
+            break;
+          case "rose":
+            buildRose(builder);
+            break;
+          case "sunflower":
+            buildSunflower(builder);
+            break;
+          case "lavender":
+            buildLavender(builder);
+            break;
+          case "hydrangea":
+            buildHydrangea(builder);
+            break;
+          case "mixed":
+            buildMixedBouquet(builder);
+            break;
+        }
+
+        currentGroup = builder.buildMeshes();
+        scene.add(currentGroup);
       }
 
       selectorBar.addEventListener("click", (e) => {
         const btn = e.target.closest(".tab-btn");
         if (!btn) return;
-        setFlower(btn.dataset.flower);
+        loadFlower(btn.dataset.flower);
       });
 
-      canvas.addEventListener("click", () => {
+      renderer.domElement.addEventListener("dblclick", () => {
         growthStart = performance.now();
       });
 
       replayBtn.addEventListener("click", () => {
         growthStart = performance.now();
+      });
+
+      orbitBtn.addEventListener("click", () => {
+        controls.autoRotate = !controls.autoRotate;
+        orbitBtn.classList.toggle("active", controls.autoRotate);
       });
 
       autoBtn.addEventListener("click", () => {
@@ -1259,84 +1214,43 @@
         lastAutoSwitch = performance.now();
       });
 
+      window.addEventListener("resize", () => {
+        const pr = Math.min(window.devicePixelRatio || 1, 2);
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(pr);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        uniforms.uPixelRatio.value = pr;
+      });
+
+      loadFlower("spider-lily");
+
       function animate(now) {
         requestAnimationFrame(animate);
 
-        pointer.x += (pointer.targetX - pointer.x) * 0.06;
-        pointer.y += (pointer.targetY - pointer.y) * 0.06;
-
         if (autoCycle && now - lastAutoSwitch > AUTO_INTERVAL) {
           const nextIdx = (ORDER.indexOf(currentFlower) + 1) % ORDER.length;
-          setFlower(ORDER[nextIdx]);
+          loadFlower(ORDER[nextIdx]);
         }
 
-        const time = now * 0.001;
-        const gT = clamp01((now - growthStart) / GROWTH_DURATION);
+        uniforms.uTime.value = now * 0.001;
+        uniforms.uGrowth.value = Math.min(1, (now - growthStart) / GROWTH_DURATION);
 
-        ctx.globalCompositeOperation = "source-over";
-        ctx.fillStyle = "#020205";
-        ctx.fillRect(0, 0, width, height);
-
-        const meta = FLOWER_META[currentFlower];
-        const glowGrad = ctx.createRadialGradient(
-          width * 0.5,
-          height * 0.44,
-          10,
-          width * 0.5,
-          height * 0.48,
-          Math.min(width, height) * 0.55
-        );
-        glowGrad.addColorStop(0, meta.glow);
-        glowGrad.addColorStop(1, "rgba(2, 2, 5, 0)");
-        ctx.fillStyle = glowGrad;
-        ctx.fillRect(0, 0, width, height);
-
-        ctx.globalCompositeOperation = "lighter";
-
-        for (let i = 0; i < motes.length; i++) {
-          const m = motes[i];
-          m.y -= m.vy * 0.0025;
-          m.x += m.vx * 0.002 + Math.sin(time + m.phase) * 0.00025;
-          if (m.y < -0.05) {
-            m.y = 1.05;
-            m.x = Math.random();
-          }
-          const alpha = 0.25 + 0.25 * Math.sin(time * 2.1 + m.phase);
-          drawPoint(m.x * width, m.y * height, m.r, m.hue, alpha);
+        // Animate ambient 3D motes
+        const posAttr = moteGeo.getAttribute("position");
+        for (let i = 0; i < moteCount; i++) {
+          let y = posAttr.getY(i) + moteData[i].vy * 0.008;
+          if (y > 4.5) y = -2.5;
+          posAttr.setY(i, y);
         }
+        posAttr.needsUpdate = true;
 
-        const scale = Math.min(width / 680, height / 520, 1.35);
-        const cx = width * 0.5;
-        const baseY = height * 0.84;
-
-        switch (currentFlower) {
-          case "spider-lily":
-            renderSpiderLily(cx, baseY, scale, gT, time);
-            break;
-          case "lily":
-            renderLily(cx, baseY, scale, gT, time);
-            break;
-          case "rose":
-            renderRose(cx, baseY, scale, gT, time);
-            break;
-          case "sunflower":
-            renderSunflower(cx, baseY, scale, gT, time);
-            break;
-          case "lavender":
-            renderLavender(cx, baseY, scale, gT, time);
-            break;
-          case "hydrangea":
-            renderHydrangea(cx, baseY, scale, gT, time);
-            break;
-          case "mixed":
-            renderMixedBouquet(cx, baseY, scale, gT, time);
-            break;
-        }
+        controls.update();
+        renderer.render(scene, camera);
       }
 
       requestAnimationFrame(animate);
     })();
   </script>
 </body>
-
 </html>
