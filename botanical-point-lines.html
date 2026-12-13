@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Botanical Point-Lines Studio</title>
+  <style>
+    :root {
+      --bg: #020205;
+      --panel: rgba(14, 15, 22, 0.72);
+      --border: rgba(255, 255, 255, 0.11);
+      --text: rgba(244, 246, 255, 0.92);
+      --muted: rgba(200, 206, 228, 0.56);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .hud-top {
+      position: fixed;
+      top: 24px;
+      left: 28px;
+      right: 28px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .studio-kicker {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .mode-heading {
+      font-size: clamp(15px, 2vw, 20px);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: var(--text);
+      text-shadow: 0 0 18px rgba(255, 255, 255, 0.18);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .icon-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.28);
+      background: rgba(28, 30, 44, 0.85);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn.active {
+      color: #fff;
+      border-color: rgba(255, 130, 175, 0.55);
+      background: rgba(255, 107, 157, 0.16);
+    }
+
+    .selector-wrap {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: calc(100vw - 24px);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .selector-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+      overflow-x: auto;
+      max-width: 100%;
+      scrollbar-width: none;
+    }
+
+    .selector-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      padding: 8px 15px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .tab-btn.active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.24);
+      box-shadow: 0 0 20px rgba(255, 120, 170, 0.22);
+    }
+
+    .hint {
+      font-size: 11px;
+      color: rgba(200, 206, 228, 0.42);
+      letter-spacing: 0.05em;
+    }
+
+    @media (max-width: 640px) {
+      .hud-top {
+        top: 16px;
+        left: 16px;
+        right: 16px;
+      }
+
+      .selector-wrap {
+        bottom: 16px;
+      }
+
+      .tab-btn {
+        padding: 7px 12px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="scene"></canvas>
+
+  <div class="hud-top">
+    <div class="title-group">
+      <div class="studio-kicker">Botanical Point-Lines Studio</div>
+      <div class="mode-heading" id="modeHeading">RED SPIDER LILY · POINT-LINES</div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="replayBtn" title="Replay growth animation">Replay</button>
+      <button class="icon-btn" id="autoBtn" title="Auto-cycle through all flowers">Auto Cycle</button>
+    </div>
+  </div>
+
+  <div class="selector-wrap">
+    <div class="selector-bar" id="selectorBar" role="tablist" aria-label="Flower Selection">
+      <button class="tab-btn" data-flower="lily" role="tab">Lily</button>
+      <button class="tab-btn" data-flower="rose" role="tab">Rose</button>
+      <button class="tab-btn active" data-flower="spider-lily" role="tab">Spider Lily</button>
+      <button class="tab-btn" data-flower="sunflower" role="tab">Sunflower</button>
+      <button class="tab-btn" data-flower="lavender" role="tab">Lavender</button>
+      <button class="tab-btn" data-flower="hydrangea" role="tab">Hydrangea</button>
+      <button class="tab-btn" data-flower="mixed" role="tab">Mixed Bouquet</button>
+    </div>
+    <div class="hint">Click canvas or active tab to re-bloom · Move pointer for subtle breeze</div>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("scene");
+      const ctx = canvas.getContext("2d");
+      const modeHeading = document.getElementById("modeHeading");
+      const selectorBar = document.getElementById("selectorBar");
+      const replayBtn = document.getElementById("replayBtn");
+      const autoBtn = document.getElementById("autoBtn");
+
+      const FLOWER_META = {
+        "lily": { label: "LILY · POINT-LINES", glow: "rgba(255, 110, 165, 0.14)" },
+        "rose": { label: "ROSE · POINT-LINES", glow: "rgba(255, 65, 105, 0.14)" },
+        "spider-lily": { label: "RED SPIDER LILY · POINT-LINES", glow: "rgba(255, 50, 42, 0.15)" },
+        "sunflower": { label: "SUNFLOWER · POINT-LINES", glow: "rgba(255, 190, 40, 0.14)" },
+        "lavender": { label: "LAVENDER · POINT-LINES", glow: "rgba(170, 105, 255, 0.14)" },
+        "hydrangea": { label: "HYDRANGEA · POINT-LINES", glow: "rgba(100, 170, 255, 0.14)" },
+        "mixed": { label: "MIXED BOUQUET · POINT-LINES", glow: "rgba(255, 140, 190, 0.13)" }
+      };
+
+      const ORDER = ["lily", "rose", "spider-lily", "sunflower", "lavender", "hydrangea", "mixed"];
+
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let currentFlower = "spider-lily";
+      let growthStart = performance.now();
+      let autoCycle = false;
+      let lastAutoSwitch = performance.now();
+      const GROWTH_DURATION = 5400;
+      const AUTO_INTERVAL = 9000;
+
+      const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
+
+      const motes = Array.from({ length: 64 }, (_, i) => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 0.65 + Math.random() * 1.5,
+        vy: 0.007 + Math.random() * 0.017,
+        vx: (Math.random() - 0.5) * 0.008,
+        phase: Math.random() * Math.PI * 2,
+        hue: i % 3 === 0 ? "255, 224, 145" : i % 2 === 0 ? "255, 155, 195" : "150, 255, 195"
+      }));
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+
+      window.addEventListener("pointermove", (e) => {
+        pointer.targetX = (e.clientX / Math.max(1, width) - 0.5) * 2;
+        pointer.targetY = (e.clientY / Math.max(1, height) - 0.5) * 2;
+      });
+
+      function seeded(seed) {
+        let s = seed % 2147483647;
+        if (s <= 0) s += 2147483646;
+        return () => {
+          s = (s * 16807) % 2147483647;
+          return (s - 1) / 2147483646;
+        };
+      }
+
+      function clamp01(v) {
+        return v < 0 ? 0 : v > 1 ? 1 : v;
+      }
+
+      function easeOutCubic(t) {
+        const u = 1 - clamp01(t);
+        return 1 - u * u * u;
+      }
+
+      function subProgress(globalT, start, end) {
+        return clamp01((globalT - start) / (end - start));
+      }
+
+      function cubicPoint(p0, p1, p2, p3, t) {
+        const u = 1 - t;
+        const tt = t * t;
+        const uu = u * u;
+        return {
+          x: uu * u * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + tt * t * p3.x,
+          y: uu * u * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + tt * t * p3.y
+        };
+      }
+
+      function cubicTangent(p0, p1, p2, p3, t) {
+        const u = 1 - t;
+        return {
+          x: 3 * u * u * (p1.x - p0.x) + 6 * u * t * (p2.x - p1.x) + 3 * t * t * (p3.x - p2.x),
+          y: 3 * u * u * (p1.y - p0.y) + 6 * u * t * (p2.y - p1.y) + 3 * t * t * (p3.y - p2.y)
+        };
+      }
+
+      function drawPoint(x, y, radius, color, alpha = 1) {
+        if (alpha <= 0.01 || radius <= 0.05) return;
+        ctx.fillStyle = `rgba(${color}, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawGlowingPoint(x, y, radius, color, alpha = 1) {
+        if (alpha <= 0.01) return;
+        drawPoint(x, y, radius * 2.6, color, alpha * 0.14);
+        drawPoint(x, y, radius, color, alpha);
+      }
+
+      // Realistic tapered stem with optional thorns and node rings
+      function drawPointLineStem(p0, p1, p2, p3, progress, time, options = {}) {
+        if (progress <= 0.005) return { tip: p0, angle: -Math.PI / 2, sample: () => p0 };
+        const steps = options.steps || 60;
+        const color = options.color || "64, 195, 112";
+        const highlight = options.highlight || "152, 245, 185";
+        const maxWidth = options.width || 2.4;
+        const swayAmp = options.sway ?? 8;
+        const phase = options.phase || 0;
+        const thorns = options.thorns || false;
+
+        const maxIdx = Math.floor(steps * progress);
+        let prev = null;
+        let tip = p0;
+        let lastTan = { x: 0, y: -1 };
+
+        const sample = (t) => {
+          const sway = Math.sin(time * 1.35 + t * 2.3 + phase) * swayAmp * t * t;
+          const pt = cubicPoint(p0, p1, p2, p3, t);
+          pt.x += sway + pointer.x * 10 * t * t;
+          pt.y += pointer.y * 4 * t;
+          return pt;
+        };
+
+        for (let i = 0; i <= maxIdx; i++) {
+          const t = i / steps;
+          const pt = sample(t);
+
+          if (prev) {
+            ctx.strokeStyle = `rgba(${color}, ${0.46 + 0.28 * (1 - t * 0.4)})`;
+            ctx.lineWidth = maxWidth * (1 - t * 0.42);
+            ctx.beginPath();
+            ctx.moveTo(prev.x, prev.y);
+            ctx.lineTo(pt.x, pt.y);
+            ctx.stroke();
+          }
+
+          if (i % 2 === 0) {
+            const pulse = 0.72 + 0.28 * Math.sin(time * 2.4 + i * 0.35);
+            drawPoint(pt.x, pt.y, (1.0 - t * 0.25) * pulse, highlight, 0.65);
+          }
+
+          // Curved rose thorns along stem
+          if (thorns && i > 8 && i < steps - 8 && i % 9 === 0) {
+            const tan = cubicTangent(p0, p1, p2, p3, t);
+            const baseAng = Math.atan2(tan.y, tan.x);
+            const side = (i / 9) % 2 === 0 ? 1 : -1;
+            const tAng = baseAng + side * 1.15;
+            const tLen = maxWidth * 2.8;
+            ctx.beginPath();
+            ctx.moveTo(pt.x, pt.y);
+            ctx.quadraticCurveTo(
+              pt.x + Math.cos(tAng - side * 0.3) * tLen * 0.6,
+              pt.y + Math.sin(tAng - side * 0.3) * tLen * 0.6,
+              pt.x + Math.cos(tAng + side * 0.35) * tLen,
+              pt.y + Math.sin(tAng + side * 0.35) * tLen
+            );
+            ctx.strokeStyle = `rgba(195, 110, 120, 0.65)`;
+            ctx.lineWidth = 1.0;
+            ctx.stroke();
+          }
+
+          prev = pt;
+          tip = pt;
+          if (i === maxIdx) {
+            lastTan = cubicTangent(p0, p1, p2, p3, t);
+          }
+        }
+
+        return { tip, angle: Math.atan2(lastTan.y, lastTan.x), sample };
+      }
+
+      // Botanically detailed leaf with curved midrib, pinnate veins & optional serration
+      function drawRealisticLeaf(x, y, angle, length, widthLeaf, progress, time, options = {}) {
+        if (progress <= 0.02) return;
+        const p = easeOutCubic(progress);
+        const len = length * p;
+        const wid = widthLeaf * p;
+        const color = options.color || "58, 192, 112";
+        const edgeColor = options.edgeColor || "145, 240, 182";
+        const serrated = options.serrated || false;
+        const curve = options.curve ?? 0.14;
+        const sway = Math.sin(time * 1.6 + x * 0.02) * 0.045;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle + sway);
+
+        const segs = 28;
+        const midY = (t) => Math.sin(t * Math.PI) * len * curve;
+
+        // Draw curved midrib
+        ctx.beginPath();
+        for (let i = 0; i <= segs; i++) {
+          const t = i / segs;
+          const px = t * len;
+          const py = midY(t);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = `rgba(${edgeColor}, ${0.52 * p})`;
+        ctx.lineWidth = 1.15;
+        ctx.stroke();
+
+        // Upper & lower leaf margins with optional serration
+        const drawMargin = (sign) => {
+          ctx.beginPath();
+          for (let i = 0; i <= segs; i++) {
+            const t = i / segs;
+            const px = t * len;
+            const tooth = serrated && i > 3 && i < segs - 2 ? (i % 2 === 0 ? 1.1 : 0.9) : 1;
+            const env = Math.sin(Math.pow(t, 0.78) * Math.PI) * (1 - t * 0.22);
+            const py = midY(t) + sign * env * wid * tooth;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+
+            if (i % 3 === 0 && i > 0) {
+              drawPoint(px, py, 0.85, edgeColor, 0.68 * p);
+            }
+          }
+          ctx.strokeStyle = `rgba(${color}, ${0.58 * p})`;
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+        };
+
+        drawMargin(1);
+        drawMargin(-1);
+
+        // Pinnate lateral veins branching from midrib
+        const veinCount = 5;
+        for (let v = 1; v <= veinCount; v++) {
+          const vt = v / (veinCount + 1);
+          const vx = vt * len;
+          const vy = midY(vt);
+          const vw = Math.sin(Math.pow(vt, 0.78) * Math.PI) * (1 - vt * 0.22) * wid * 0.85;
+          for (const sign of [-1, 1]) {
+            ctx.beginPath();
+            ctx.moveTo(vx, vy);
+            ctx.quadraticCurveTo(
+              vx + len * 0.08,
+              vy + sign * vw * 0.55,
+              vx + len * 0.14,
+              vy + sign * vw
+            );
+            ctx.strokeStyle = `rgba(${edgeColor}, ${0.26 * p})`;
+            ctx.lineWidth = 0.75;
+            ctx.stroke();
+          }
+        }
+
+        // Fine interior stippling
+        const rand = seeded(Math.floor(x * 11 + y * 5 + len));
+        for (let i = 0; i < 14; i++) {
+          const t = 0.15 + rand() * 0.72;
+          const px = t * len;
+          const maxW = Math.sin(Math.pow(t, 0.78) * Math.PI) * (1 - t * 0.22) * wid * 0.7;
+          const py = midY(t) + (rand() - 0.5) * 2 * maxW;
+          drawPoint(px, py, 0.75, edgeColor, 0.36 * p);
+        }
+
+        ctx.restore();
+      }
+
+      // Realistic botanical petal with curved midrib, ruffled margin, feathered veins & throat spots
+      function drawRealisticPetal(cx, cy, angle, length, widthPetal, progress, time, palette, opts = {}) {
+        if (progress <= 0.01) return;
+        const p = easeOutCubic(progress);
+        const len = length * p;
+        const wid = widthPetal * p;
+        const seedVal = opts.seed || 1;
+        const bend = opts.bend || 0; // curvature along petal length
+        const ruffleAmp = opts.ruffle || 0;
+        const ruffleFreq = opts.ruffleFreq || 5;
+        const notchedTip = opts.notched || false;
+        const spots = opts.spots || false;
+        const depthAlpha = opts.depthAlpha ?? 1;
+        const curl = Math.sin(time * 1.45 + seedVal) * 0.03;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle + curl);
+
+        const segs = 30;
+        const midOffset = (t) => Math.sin(t * Math.PI * 0.85) * len * bend;
+        const profileWidth = (t) => {
+          let base = Math.sin(Math.pow(t, 0.68) * Math.PI);
+          if (notchedTip && t > 0.88) {
+            base *= 1 - (t - 0.88) * 3.5;
+          }
+          const ruffle = ruffleAmp ? Math.sin(t * Math.PI * ruffleFreq + seedVal) * ruffleAmp * t : 0;
+          return base * wid + ruffle * p;
+        };
+
+        const drawMargin = (sign) => {
+          ctx.beginPath();
+          for (let i = 0; i <= segs; i++) {
+            const t = i / segs;
+            const px = t * len;
+            const py = midOffset(t) + sign * profileWidth(t);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+
+            if (i % 2 === 0 && i > 1) {
+              const twinkle = 0.72 + 0.28 * Math.sin(time * 2.8 + i + seedVal);
+              const col = t > 0.65 ? palette.tipRim || palette.rim : palette.rim;
+              drawPoint(px, py, 0.95 * twinkle, col, 0.78 * p * depthAlpha);
+            }
+          }
+          ctx.strokeStyle = `rgba(${palette.stroke}, ${0.65 * p * depthAlpha})`;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        };
+
+        drawMargin(1);
+        drawMargin(-1);
+
+        // Central raised midrib
+        ctx.beginPath();
+        for (let i = 0; i <= 18; i++) {
+          const t = i / 18;
+          const px = t * len * 0.94;
+          const py = midOffset(t);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = `rgba(${palette.vein}, ${0.42 * p * depthAlpha})`;
+        ctx.lineWidth = 1.05;
+        ctx.stroke();
+
+        // Feathered secondary veins
+        for (let v = -2; v <= 2; v++) {
+          if (v === 0) continue;
+          ctx.beginPath();
+          for (let i = 0; i <= 14; i++) {
+            const t = i / 14;
+            const px = t * len * 0.88;
+            const py = midOffset(t) + (v / 2.6) * profileWidth(t) * 0.78;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = `rgba(${palette.vein}, ${0.22 * p * depthAlpha})`;
+          ctx.lineWidth = 0.75;
+          ctx.stroke();
+        }
+
+        // Stippled interior shading + optional lily nectar spots
+        const rand = seeded(seedVal * 97 + 17);
+        const dots = opts.dots || 22;
+        for (let i = 0; i < dots; i++) {
+          const t = 0.08 + rand() * 0.82;
+          const px = t * len;
+          const maxW = Math.abs(profileWidth(t)) * 0.82;
+          const py = midOffset(t) + (rand() - 0.5) * 2 * maxW;
+          const glow = 0.58 + 0.42 * Math.sin(time * 2.5 + i + seedVal);
+
+          if (spots && t < 0.56 && rand() > 0.45) {
+            drawPoint(px, py, (1.1 + rand() * 0.8), palette.spot || "210, 20, 85", 0.82 * p * depthAlpha);
+          } else {
+            const col = t < 0.25 && palette.throat ? palette.throat : i % 3 === 0 ? palette.rim : palette.fill;
+            drawPoint(px, py, 0.8 + rand() * 0.65, col, 0.54 * p * glow * depthAlpha);
+          }
+        }
+
+        ctx.restore();
+      }
+
+      // Green calyx / sepals beneath flower head
+      function drawCalyx(x, y, angle, size, progress) {
+        if (progress <= 0.05) return;
+        const p = easeOutCubic(progress);
+        for (let i = -2; i <= 2; i++) {
+          const a = angle + i * 0.34;
+          const len = size * (1 - Math.abs(i) * 0.12) * p;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.quadraticCurveTo(
+            x + Math.cos(a) * len * 0.6,
+            y + Math.sin(a) * len * 0.6,
+            x + Math.cos(a + i * 0.08) * len,
+            y + Math.sin(a + i * 0.08) * len
+          );
+          ctx.strokeStyle = `rgba(85, 205, 125, ${0.65 * p})`;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+      }
+
+      // 1. RED SPIDER LILY (Lycoris radiata)
+      function renderSpiderLily(cx, baseY, scale, gT, time, offsetPhase = 0) {
+        const stemT = easeOutCubic(subProgress(gT, 0.0, 0.42));
+        const budT = easeOutCubic(subProgress(gT, 0.28, 0.5));
+        const bloomT = easeOutCubic(subProgress(gT, 0.4, 0.96));
+
+        const stems = [
+          { dx: -scale * 62, h: scale * 255, lean: -scale * 42, phase: 0.4 + offsetPhase, hs: 0.86 },
+          { dx: scale * 8, h: scale * 310, lean: scale * 16, phase: 1.2 + offsetPhase, hs: 1.06 },
+          { dx: scale * 72, h: scale * 238, lean: scale * 48, phase: 2.1 + offsetPhase, hs: 0.82 }
+        ];
+
+        for (let sIdx = 0; sIdx < stems.length; sIdx++) {
+          const st = stems[sIdx];
+          const p0 = { x: cx + st.dx * 0.35, y: baseY };
+          const p1 = { x: cx + st.dx * 0.62, y: baseY - st.h * 0.35 };
+          const p2 = { x: cx + st.dx + st.lean * 0.4, y: baseY - st.h * 0.72 };
+          const p3 = { x: cx + st.dx + st.lean, y: baseY - st.h };
+
+          const localStemT = clamp01(stemT * 1.15 - sIdx * 0.08);
+          const { tip } = drawPointLineStem(p0, p1, p2, p3, localStemT, time, {
+            color: "68, 208, 118",
+            highlight: "160, 250, 185",
+            width: 2.3 * scale,
+            phase: st.phase
+          });
+
+          if (localStemT > 0.2) {
+            drawRealisticLeaf(p0.x, p0.y - 6, -Math.PI / 2 - 0.52 + sIdx * 0.22, 92 * scale, 8 * scale, localStemT, time, { curve: -0.1 });
+            drawRealisticLeaf(p0.x, p0.y - 6, -Math.PI / 2 + 0.5 - sIdx * 0.14, 84 * scale, 7.5 * scale, localStemT, time, { curve: 0.1 });
+          }
+
+          if (budT <= 0.02) continue;
+          const hs = scale * st.hs;
+
+          // Spathe bracts at umbel base
+          drawCalyx(tip.x, tip.y + 4 * hs, -Math.PI / 2, 16 * hs, budT);
+
+          if (bloomT < 0.75) {
+            const budAlpha = (1 - bloomT * 0.9) * budT;
+            drawGlowingPoint(tip.x, tip.y - 5 * hs, 5.2 * hs * budT, "255, 60, 50", budAlpha * 0.65);
+            drawGlowingPoint(tip.x, tip.y - 9 * hs, 3.0 * hs * budT, "255, 205, 85", budAlpha * 0.45);
+          }
+
+          if (bloomT <= 0.02) continue;
+
+          const floretCount = 6;
+          for (let f = 0; f < floretCount; f++) {
+            const baseAng = -Math.PI / 2 + ((f - (floretCount - 1) / 2) / floretCount) * Math.PI * 1.38;
+            const fx = tip.x + Math.cos(baseAng) * 9 * hs * bloomT;
+            const fy = tip.y + Math.sin(baseAng) * 9 * hs * bloomT;
+            const depth = f === 0 || f === floretCount - 1 ? 0.78 : 1.0;
+
+            // Ruffled, recurved ribbon-like petals
+            for (let p = -1; p <= 1; p++) {
+              const pAng = baseAng + p * 0.44;
+              drawRealisticPetal(
+                fx,
+                fy,
+                pAng,
+                48 * hs,
+                6.8 * hs,
+                bloomT,
+                time,
+                {
+                  stroke: "255, 48, 45",
+                  rim: "255, 125, 95",
+                  tipRim: "255, 195, 145",
+                  vein: "255, 180, 110",
+                  fill: "240, 35, 38",
+                  throat: "180, 20, 30"
+                },
+                {
+                  seed: sIdx * 31 + f * 7 + p,
+                  bend: p * 0.14,
+                  ruffle: 2.2 * hs,
+                  ruffleFreq: 6,
+                  depthAlpha: depth,
+                  dots: 14
+                }
+              );
+            }
+
+            // Long arching stamens + central pistil with bilobed golden anthers
+            const stamenCount = 6;
+            for (let m = 0; m < stamenCount; m++) {
+              const mAng = baseAng + (m - 2.5) * 0.21 + Math.sin(time * 1.5 + m + f) * 0.045;
+              const isPistil = m === 2;
+              const len = (isPistil ? 94 : 76 + (m % 2) * 14) * hs * bloomT;
+              const curlUp = -0.62;
+
+              const sp0 = { x: fx, y: fy };
+              const sp1 = {
+                x: fx + Math.cos(mAng) * len * 0.44,
+                y: fy + Math.sin(mAng) * len * 0.44 + 14 * hs * bloomT
+              };
+              const sp2 = {
+                x: fx + Math.cos(mAng + curlUp * 0.55) * len * 0.82,
+                y: fy + Math.sin(mAng + curlUp * 0.55) * len * 0.82
+              };
+              const sp3 = {
+                x: fx + Math.cos(mAng + curlUp) * len,
+                y: fy + Math.sin(mAng + curlUp) * len
+              };
+
+              ctx.beginPath();
+              const segs = 18;
+              let endPt = sp0;
+              for (let k = 0; k <= segs; k++) {
+                const t = k / segs;
+                const pt = cubicPoint(sp0, sp1, sp2, sp3, t);
+                if (k === 0) ctx.moveTo(pt.x, pt.y);
+                else ctx.lineTo(pt.x, pt.y);
+                if (k % 3 === 0 && k > 0) {
+                  drawPoint(pt.x, pt.y, 0.8 * hs, t > 0.72 ? "255, 205, 95" : "255, 75, 62", 0.72 * bloomT * depth);
+                }
+                endPt = pt;
+              }
+              ctx.strokeStyle = `rgba(255, 65, 58, ${0.62 * bloomT * depth})`;
+              ctx.lineWidth = isPistil ? 1.2 : 0.95;
+              ctx.stroke();
+
+              // Bilobed golden anther / stigma
+              const pulse = 0.82 + 0.22 * Math.sin(time * 3.2 + m + f);
+              if (isPistil) {
+                drawGlowingPoint(endPt.x, endPt.y, 1.9 * hs * pulse, "255, 165, 195", 0.9 * bloomT * depth);
+              } else {
+                const tipAng = mAng + curlUp + Math.PI / 2;
+                drawGlowingPoint(
+                  endPt.x + Math.cos(tipAng) * 1.4 * hs,
+                  endPt.y + Math.sin(tipAng) * 1.4 * hs,
+                  1.4 * hs * pulse,
+                  "255, 224, 98",
+                  0.92 * bloomT * depth
+                );
+                drawGlowingPoint(
+                  endPt.x - Math.cos(tipAng) * 1.4 * hs,
+                  endPt.y - Math.sin(tipAng) * 1.4 * hs,
+                  1.4 * hs * pulse,
+                  "255, 224, 98",
+                  0.92 * bloomT * depth
+                );
+              }
+            }
+          }
+        }
+      }
+
+      // 2. LILY (Lilium) - 3D-oriented 6-tepal lilies with nectar spots, versatile anthers & bud
+      function renderLily(cx, baseY, scale, gT, time, offsetPhase = 0) {
+        const stemT = easeOutCubic(subProgress(gT, 0.0, 0.45));
+        const bloomT = easeOutCubic(subProgress(gT, 0.34, 0.96));
+
+        const stems = [
+          { dx: -scale * 98, h: scale * 252, lean: -scale * 38, tilt: -0.42, hs: 0.9, phase: 0.2 + offsetPhase },
+          { dx: scale * 6, h: scale * 318, lean: -scale * 6, tilt: -0.06, hs: 1.08, phase: 1.1 + offsetPhase },
+          { dx: scale * 96, h: scale * 268, lean: scale * 40, tilt: 0.36, hs: 0.92, phase: 2.0 + offsetPhase }
+        ];
+
+        const lilyPalette = {
+          stroke: "255, 105, 162",
+          rim: "255, 220, 238",
+          tipRim: "255, 245, 250",
+          vein: "255, 155, 200",
+          fill: "245, 78, 140",
+          throat: "175, 255, 165",
+          spot: "185, 18, 78"
+        };
+
+        for (let sIdx = 0; sIdx < stems.length; sIdx++) {
+          const st = stems[sIdx];
+          const p0 = { x: cx + st.dx * 0.24, y: baseY };
+          const p1 = { x: cx + st.dx * 0.54, y: baseY - st.h * 0.35 };
+          const p2 = { x: cx + st.dx + st.lean * 0.4, y: baseY - st.h * 0.72 };
+          const p3 = { x: cx + st.dx + st.lean, y: baseY - st.h };
+
+          const localStem = clamp01(stemT * 1.15 - sIdx * 0.08);
+          const { tip, sample } = drawPointLineStem(p0, p1, p2, p3, localStem, time, {
+            color: "68, 204, 125",
+            highlight: "160, 250, 195",
+            width: 2.6 * scale,
+            phase: st.phase
+          });
+
+          if (localStem > 0.32) {
+            const l1 = sample(0.34);
+            const l2 = sample(0.55);
+            const l3 = sample(0.74);
+            drawRealisticLeaf(l1.x, l1.y, -Math.PI / 2 - 0.9, 82 * scale, 13 * scale, localStem, time, { curve: -0.15 });
+            drawRealisticLeaf(l2.x, l2.y, -Math.PI / 2 + 0.88, 76 * scale, 12.5 * scale, localStem, time, { curve: 0.15 });
+            drawRealisticLeaf(l3.x, l3.y, -Math.PI / 2 - 0.72, 62 * scale, 10 * scale, localStem, time, { curve: -0.12 });
+          }
+
+          // Unopened side bud on the center stem
+          if (sIdx === 1 && localStem > 0.78) {
+            const budBase = sample(0.78);
+            const budTip = { x: budBase.x + 26 * scale, y: budBase.y - 38 * scale };
+            ctx.beginPath();
+            ctx.moveTo(budBase.x, budBase.y);
+            ctx.lineTo(budTip.x, budTip.y);
+            ctx.strokeStyle = "rgba(90, 215, 135, 0.7)";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            drawRealisticPetal(budTip.x, budTip.y, -1.0, 28 * scale, 8 * scale, bloomT, time, lilyPalette, { seed: 99, dots: 10 });
+          }
+
+          if (bloomT <= 0.02) continue;
+          const hs = scale * st.hs;
+
+          // Back outer sepals (3) slightly narrower & dimmer for 3D depth
+          for (let p = 0; p < 3; p++) {
+            const ang = -Math.PI / 2 + st.tilt + (p * Math.PI * 2) / 3 + Math.PI / 3 + Math.sin(time * 1.1 + p) * 0.025;
+            drawRealisticPetal(tip.x, tip.y, ang, 76 * hs, 16 * hs, bloomT, time, lilyPalette, {
+              seed: sIdx * 40 + p * 2 + 1,
+              bend: 0.08 * (p - 1),
+              ruffle: 1.5 * hs,
+              spots: true,
+              depthAlpha: 0.78,
+              dots: 22
+            });
+          }
+
+          // Front inner petals (3) broader & brighter
+          for (let p = 0; p < 3; p++) {
+            const ang = -Math.PI / 2 + st.tilt + (p * Math.PI * 2) / 3 + Math.sin(time * 1.1 + p) * 0.025;
+            drawRealisticPetal(tip.x, tip.y, ang, 74 * hs, 21 * hs, bloomT, time, lilyPalette, {
+              seed: sIdx * 40 + p * 2,
+              bend: -0.06 * (p - 1),
+              ruffle: 2.0 * hs,
+              spots: true,
+              depthAlpha: 1.0,
+              dots: 26
+            });
+          }
+
+          // 6 curved filaments + versatile T-shaped anthers
+          for (let m = 0; m < 6; m++) {
+            const mAng = -Math.PI / 2 + st.tilt + (m - 2.5) * 0.34;
+            const mLen = 42 * hs * bloomT;
+            const cpx = tip.x + Math.cos(mAng) * mLen * 0.55;
+            const cpy = tip.y + Math.sin(mAng) * mLen * 0.55 + 6 * hs;
+            const mx = tip.x + Math.cos(mAng) * mLen;
+            const my = tip.y + Math.sin(mAng) * mLen;
+
+            ctx.beginPath();
+            ctx.moveTo(tip.x, tip.y);
+            ctx.quadraticCurveTo(cpx, cpy, mx, my);
+            ctx.strokeStyle = `rgba(210, 255, 165, ${0.58 * bloomT})`;
+            ctx.lineWidth = 1.0;
+            ctx.stroke();
+
+            // T-shaped anther bar
+            const barAng = mAng + Math.PI / 2;
+            const barLen = 4.2 * hs * bloomT;
+            ctx.beginPath();
+            ctx.moveTo(mx - Math.cos(barAng) * barLen, my - Math.sin(barAng) * barLen);
+            ctx.lineTo(mx + Math.cos(barAng) * barLen, my + Math.sin(barAng) * barLen);
+            ctx.strokeStyle = `rgba(255, 205, 70, ${0.95 * bloomT})`;
+            ctx.lineWidth = 2.2 * hs;
+            ctx.stroke();
+            drawGlowingPoint(mx, my, 1.8 * hs, "255, 224, 95", 0.85 * bloomT);
+          }
+
+          // Central pistil & green-white stigma
+          const pAng = -Math.PI / 2 + st.tilt;
+          const px = tip.x + Math.cos(pAng) * 48 * hs * bloomT;
+          const py = tip.y + Math.sin(pAng) * 48 * hs * bloomT;
+          ctx.beginPath();
+          ctx.moveTo(tip.x, tip.y);
+          ctx.lineTo(px, py);
+          ctx.strokeStyle = `rgba(180, 255, 180, ${0.7 * bloomT})`;
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+          drawGlowingPoint(px, py, 2.6 * hs, "230, 255, 210", 0.95 * bloomT);
+        }
+      }
+
+      // 3. ROSE - thorny stems, compound serrated leaves, calyx & 22-petal golden-spiral cup
+      function renderRose(cx, baseY, scale, gT, time) {
+        const stemT = easeOutCubic(subProgress(gT, 0.0, 0.45));
+        const bloomT = easeOutCubic(subProgress(gT, 0.34, 0.96));
+
+        const stems = [
+          { dx: -scale * 76, h: scale * 245, lean: -scale * 24, hs: 0.82, phase: 0.3 },
+          { dx: 0, h: scale * 308, lean: scale * 8, hs: 1.1, phase: 1.0 },
+          { dx: scale * 80, h: scale * 238, lean: scale * 26, hs: 0.78, phase: 1.9 }
+        ];
+
+        for (let sIdx = 0; sIdx < stems.length; sIdx++) {
+          const st = stems[sIdx];
+          const p0 = { x: cx + st.dx * 0.26, y: baseY };
+          const p1 = { x: cx + st.dx * 0.5, y: baseY - st.h * 0.35 };
+          const p2 = { x: cx + st.dx + st.lean * 0.45, y: baseY - st.h * 0.7 };
+          const p3 = { x: cx + st.dx + st.lean, y: baseY - st.h };
+
+          const localStem = clamp01(stemT * 1.15 - sIdx * 0.08);
+          const { tip, sample } = drawPointLineStem(p0, p1, p2, p3, localStem, time, {
+            color: "60, 192, 112",
+            highlight: "145, 240, 178",
+            width: 2.5 * scale,
+            phase: st.phase,
+            thorns: true
+          });
+
+          // Compound serrated rose leaves (main leaflet + 2 side leaflets)
+          if (localStem > 0.35) {
+            const l1 = sample(0.42);
+            const l2 = sample(0.64);
+            drawRealisticLeaf(l1.x, l1.y, -Math.PI / 2 - 0.92, 56 * scale, 18 * scale, localStem, time, { serrated: true });
+            drawRealisticLeaf(l1.x - 10 * scale, l1.y - 6 * scale, -Math.PI / 2 - 1.35, 36 * scale, 12 * scale, localStem, time, { serrated: true });
+            drawRealisticLeaf(l2.x, l2.y, -Math.PI / 2 + 0.92, 52 * scale, 17 * scale, localStem, time, { serrated: true });
+            drawRealisticLeaf(l2.x + 10 * scale, l2.y - 6 * scale, -Math.PI / 2 + 1.35, 34 * scale, 11 * scale, localStem, time, { serrated: true });
+          }
+
+          if (bloomT <= 0.02) continue;
+          const hs = scale * st.hs;
+
+          // Sepal calyx beneath rose
+          drawCalyx(tip.x, tip.y + 4 * hs, Math.PI / 2, 22 * hs, bloomT);
+
+          // 22 petals arranged in golden-angle spiral from outer recurved to tight velvet heart
+          const totalPetals = 22;
+          const golden = Math.PI * (3 - Math.sqrt(5));
+          for (let p = 0; p < totalPetals; p++) {
+            const frac = p / (totalPetals - 1); // 0 = outer, 1 = inner core
+            const petalT = easeOutCubic(subProgress(bloomT, frac * 0.38, 1.0));
+            if (petalT <= 0.01) continue;
+
+            const ang = p * golden + sIdx * 1.1 + Math.sin(time * 1.1 + p * 0.2) * 0.025;
+            const orbit = (1 - frac) * 18 * hs * petalT;
+            const px = tip.x + Math.cos(ang) * orbit;
+            const py = tip.y - 6 * hs + Math.sin(ang) * orbit * 0.72;
+            const len = (44 - frac * 28) * hs;
+            const wid = (27 - frac * 14) * hs;
+
+            const stroke = frac > 0.65 ? "255, 130, 165" : frac > 0.3 ? "255, 72, 115" : "235, 42, 82";
+            const rim = frac > 0.65 ? "255, 225, 235" : "255, 175, 200";
+            drawRealisticPetal(
+              px,
+              py,
+              ang,
+              len,
+              wid,
+              petalT,
+              time,
+              { stroke, rim, tipRim: "255, 235, 240", vein: rim, fill: stroke, throat: "150, 18, 52" },
+              { seed: sIdx * 60 + p, notched: frac < 0.55, depthAlpha: 0.72 + frac * 0.28, dots: 16 }
+            );
+          }
+
+          drawGlowingPoint(tip.x, tip.y - 6 * hs, 2.8 * hs, "255, 220, 195", 0.85 * bloomT);
+        }
+      }
+
+      // 4. SUNFLOWER - involucral bracts, 32 grooved ray petals, 3-zone Fibonacci disc
+      function renderSunflower(cx, baseY, scale, gT, time) {
+        const stemT = easeOutCubic(subProgress(gT, 0.0, 0.45));
+        const bloomT = easeOutCubic(subProgress(gT, 0.34, 0.96));
+
+        const p0 = { x: cx - scale * 12, y: baseY };
+        const p1 = { x: cx - scale * 18, y: baseY - scale * 112 };
+        const p2 = { x: cx + scale * 16, y: baseY - scale * 222 };
+        const p3 = { x: cx + scale * 6, y: baseY - scale * 302 };
+
+        const { tip, sample } = drawPointLineStem(p0, p1, p2, p3, stemT, time, {
+          color: "74, 198, 108",
+          highlight: "155, 242, 172",
+          width: 3.6 * scale
+        });
+
+        if (stemT > 0.3) {
+          const l1 = sample(0.35);
+          const l2 = sample(0.62);
+          drawRealisticLeaf(l1.x, l1.y, -Math.PI / 2 - 0.95, 96 * scale, 34 * scale, stemT, time, { serrated: true });
+          drawRealisticLeaf(l2.x, l2.y, -Math.PI / 2 + 0.92, 88 * scale, 30 * scale, stemT, time, { serrated: true });
+        }
+
+        if (bloomT <= 0.02) return;
+
+        // Ring of green involucral bracts behind petals
+        for (let b = 0; b < 16; b++) {
+          const ang = (b / 16) * Math.PI * 2;
+          drawRealisticLeaf(
+            tip.x + Math.cos(ang) * 32 * scale * bloomT,
+            tip.y + Math.sin(ang) * 32 * scale * bloomT,
+            ang,
+            26 * scale,
+            8 * scale,
+            bloomT,
+            time
+          );
+        }
+
+        // Two staggered rings of notched, grooved golden ray petals
+        const rings = [
+          { count: 18, len: 88 * scale, wid: 13 * scale, offset: 0, stroke: "255, 172, 28", rim: "255, 232, 125", depth: 0.82 },
+          { count: 18, len: 78 * scale, wid: 12 * scale, offset: Math.PI / 18, stroke: "255, 208, 52", rim: "255, 248, 175", depth: 1.0 }
+        ];
+
+        for (let r = 0; r < rings.length; r++) {
+          const ring = rings[r];
+          for (let i = 0; i < ring.count; i++) {
+            const ang = (i / ring.count) * Math.PI * 2 + ring.offset + Math.sin(time * 1.1 + i * 0.25) * 0.02;
+            const startR = 30 * scale * bloomT;
+            drawRealisticPetal(
+              tip.x + Math.cos(ang) * startR,
+              tip.y + Math.sin(ang) * startR,
+              ang,
+              ring.len,
+              ring.wid,
+              bloomT,
+              time,
+              {
+                stroke: ring.stroke,
+                rim: ring.rim,
+                tipRim: "255, 250, 195",
+                vein: "255, 215, 95",
+                fill: "245, 155, 22",
+                throat: "215, 95, 15"
+              },
+              { seed: r * 30 + i, notched: true, depthAlpha: ring.depth, dots: 16 }
+            );
+          }
+        }
+
+        // 3-zone Fibonacci phyllotaxis seed disc (240 florets)
+        const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+        const seedCount = 240;
+        const maxR = 39 * scale * bloomT;
+        for (let i = 0; i < seedCount; i++) {
+          const frac = i / seedCount;
+          const r = Math.sqrt(frac) * maxR;
+          const a = i * goldenAngle + time * 0.08;
+          const sx = tip.x + Math.cos(a) * r;
+          const sy = tip.y + Math.sin(a) * r;
+
+          let col = "145, 72, 28"; // dark center
+          let rad = 1.05;
+          if (frac > 0.52 && frac < 0.82) {
+            col = "255, 210, 72"; // bright pollen ring
+            rad = 1.35;
+          } else if (frac >= 0.82) {
+            col = "215, 125, 42"; // outer seed rim
+            rad = 1.2;
+          }
+          drawPoint(sx, sy, rad * scale, col, 0.88 * bloomT);
+        }
+      }
+
+      // 5. LAVENDER - silvery-sage stems, linear opposite leaves & calyx+corolla floret whorls
+      function renderLavender(cx, baseY, scale, gT, time) {
+        const stemT = easeOutCubic(subProgress(gT, 0.0, 0.48));
+        const bloomT = easeOutCubic(subProgress(gT, 0.32, 0.96));
+
+        const spikes = [
+          { dx: -scale * 98, h: scale * 265, lean: -scale * 42, phase: 0.2 },
+          { dx: -scale * 48, h: scale * 302, lean: -scale * 18, phase: 0.8 },
+          { dx: 0, h: scale * 328, lean: scale * 4, phase: 1.4 },
+          { dx: scale * 50, h: scale * 298, lean: scale * 22, phase: 2.0 },
+          { dx: scale * 98, h: scale * 258, lean: scale * 44, phase: 2.6 }
+        ];
+
+        for (let sIdx = 0; sIdx < spikes.length; sIdx++) {
+          const sp = spikes[sIdx];
+          const p0 = { x: cx + sp.dx * 0.22, y: baseY };
+          const p1 = { x: cx + sp.dx * 0.5, y: baseY - sp.h * 0.35 };
+          const p2 = { x: cx + sp.dx + sp.lean * 0.4, y: baseY - sp.h * 0.7 };
+          const p3 = { x: cx + sp.dx + sp.lean, y: baseY - sp.h };
+
+          const localStem = clamp01(stemT * 1.15 - sIdx * 0.06);
+          const { sample } = drawPointLineStem(p0, p1, p2, p3, localStem, time, {
+            color: "105, 198, 152",
+            highlight: "185, 240, 212",
+            width: 1.8 * scale,
+            phase: sp.phase
+          });
+
+          // Opposite pairs of narrow silvery-sage leaves
+          if (localStem > 0.35) {
+            for (const lt of [0.22, 0.42]) {
+              const lp = sample(lt);
+              drawRealisticLeaf(lp.x, lp.y, -Math.PI / 2 - 0.42, 54 * scale, 5 * scale, localStem, time, {
+                color: "105, 195, 155",
+                edgeColor: "195, 242, 220"
+              });
+              drawRealisticLeaf(lp.x, lp.y, -Math.PI / 2 + 0.42, 54 * scale, 5 * scale, localStem, time, {
+                color: "105, 195, 155",
+                edgeColor: "195, 242, 220"
+              });
+            }
+          }
+
+          if (bloomT <= 0.02) continue;
+
+          // Interrupted verticillaster whorls of calyx + two-lipped violet florets
+          const tiers = 10;
+          for (let tIdx = 0; tIdx < tiers; tIdx++) {
+            const tierFrac = tIdx / (tiers - 1);
+            const curveT = 0.58 + tierFrac * 0.42;
+            const tierReveal = easeOutCubic(subProgress(bloomT, tierFrac * 0.45, 1.0));
+            if (tierReveal <= 0.02) continue;
+
+            const pt = sample(curveT);
+            const clusterSize = (1 - tierFrac * 0.5) * 13 * scale * tierReveal;
+            const floretsInTier = 6;
+            for (let f = 0; f < floretsInTier; f++) {
+              const ang = (f / floretsInTier) * Math.PI * 2 + tIdx * 0.75;
+              const cxF = pt.x + Math.cos(ang) * clusterSize * 0.55;
+              const cyF = pt.y + Math.sin(ang) * clusterSize * 0.35;
+              // Tiny calyx dot + glowing violet corolla petal
+              drawPoint(cxF, cyF + 2 * scale, 1.1 * scale * tierReveal, "120, 175, 150", 0.7 * tierReveal);
+              drawGlowingPoint(
+                cxF + Math.cos(ang) * 3.5 * scale,
+                cyF - 2.5 * scale,
+                (1.9 - tierFrac * 0.65) * scale * tierReveal,
+                f % 2 === 0 ? "175, 115, 255" : "220, 158, 255",
+                0.85 * tierReveal
+              );
+            }
+          }
+        }
+      }
+
+      // 6. HYDRANGEA - serrated veined leaves & 3D depth-shaded 4-sepal florets
+      function renderHydrangea(cx, baseY, scale, gT, time) {
+        const stemT = easeOutCubic(subProgress(gT, 0.0, 0.44));
+        const bloomT = easeOutCubic(subProgress(gT, 0.32, 0.96));
+
+        const p0 = { x: cx, y: baseY };
+        const p1 = { x: cx - scale * 18, y: baseY - scale * 102 };
+        const p2 = { x: cx + scale * 14, y: baseY - scale * 202 };
+        const p3 = { x: cx, y: baseY - scale * 272 };
+
+        const { tip, sample } = drawPointLineStem(p0, p1, p2, p3, stemT, time, {
+          color: "68, 202, 128",
+          highlight: "155, 245, 190",
+          width: 2.9 * scale
+        });
+
+        if (stemT > 0.32) {
+          const l1 = sample(0.42);
+          const l2 = sample(0.56);
+          drawRealisticLeaf(l1.x, l1.y, -Math.PI / 2 - 0.95, 92 * scale, 36 * scale, stemT, time, { serrated: true });
+          drawRealisticLeaf(l2.x, l2.y, -Math.PI / 2 + 0.95, 92 * scale, 36 * scale, stemT, time, { serrated: true });
+        }
+
+        if (bloomT <= 0.02) return;
+
+        const rand = seeded(404);
+        const floretCount = 26;
+        for (let i = 0; i < floretCount; i++) {
+          const frac = i / floretCount;
+          const a = i * 2.39996;
+          const r = Math.sqrt(frac) * 86 * scale;
+          const fx = tip.x + Math.cos(a) * r + Math.sin(time * 1.4 + i) * 1.4;
+          const fy = tip.y - 18 * scale + Math.sin(a) * r * 0.82;
+          const reveal = easeOutCubic(subProgress(bloomT, frac * 0.45, 1.0));
+          if (reveal <= 0.02) continue;
+
+          // Depth shading: center/front florets slightly brighter than outer rim florets
+          const depth = 0.65 + (1 - Math.sqrt(frac)) * 0.35;
+          const baseRot = rand() * Math.PI;
+          const col = i % 3 === 0 ? "95, 175, 255" : i % 3 === 1 ? "142, 138, 255" : "188, 138, 255";
+          const rim = "198, 224, 255";
+
+          for (let p = 0; p < 4; p++) {
+            const pAng = baseRot + (p * Math.PI) / 2;
+            drawRealisticPetal(
+              fx,
+              fy,
+              pAng,
+              19 * scale,
+              10.5 * scale,
+              reveal,
+              time,
+              { stroke: col, rim, tipRim: "225, 240, 255", vein: rim, fill: col },
+              { seed: i * 10 + p, depthAlpha: depth, dots: 10 }
+            );
+          }
+
+          drawGlowingPoint(fx, fy, 1.25 * scale * reveal, "225, 242, 255", 0.6 * reveal * depth);
+        }
+      }
+
+      // 7. MIXED BOUQUET - balanced botanical arrangement + baby's breath filler sprigs
+      function renderMixedBouquet(cx, baseY, scale, gT, time) {
+        const s = scale * 0.88;
+        const fillerT = easeOutCubic(subProgress(gT, 0.25, 0.92));
+
+        // Delicate gypsophila (baby's breath) filler sprigs behind main blooms
+        if (fillerT > 0.05) {
+          const rand = seeded(777);
+          for (let b = 0; b < 18; b++) {
+            const bx = cx + (rand() - 0.5) * 260 * scale;
+            const by = baseY - (170 + rand() * 145) * scale;
+            drawGlowingPoint(bx, by, 1.5 * scale * fillerT, "245, 248, 255", 0.55 * fillerT);
+          }
+        }
+
+        renderLavender(cx - scale * 92, baseY, s * 0.82, gT, time);
+        renderSpiderLily(cx + scale * 92, baseY, s * 0.8, gT, time, 0.8);
+        renderHydrangea(cx - scale * 54, baseY, s * 0.74, gT, time);
+        renderRose(cx + scale * 34, baseY, s * 0.84, gT, time);
+        renderLily(cx - scale * 6, baseY, s * 0.88, gT, time, 1.5);
+      }
+
+      function setFlower(flower) {
+        currentFlower = flower;
+        growthStart = performance.now();
+        lastAutoSwitch = performance.now();
+        modeHeading.textContent = FLOWER_META[flower].label;
+
+        const buttons = selectorBar.querySelectorAll(".tab-btn");
+        buttons.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.flower === flower);
+        });
+      }
+
+      selectorBar.addEventListener("click", (e) => {
+        const btn = e.target.closest(".tab-btn");
+        if (!btn) return;
+        setFlower(btn.dataset.flower);
+      });
+
+      canvas.addEventListener("click", () => {
+        growthStart = performance.now();
+      });
+
+      replayBtn.addEventListener("click", () => {
+        growthStart = performance.now();
+      });
+
+      autoBtn.addEventListener("click", () => {
+        autoCycle = !autoCycle;
+        autoBtn.classList.toggle("active", autoCycle);
+        lastAutoSwitch = performance.now();
+      });
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+
+        pointer.x += (pointer.targetX - pointer.x) * 0.06;
+        pointer.y += (pointer.targetY - pointer.y) * 0.06;
+
+        if (autoCycle && now - lastAutoSwitch > AUTO_INTERVAL) {
+          const nextIdx = (ORDER.indexOf(currentFlower) + 1) % ORDER.length;
+          setFlower(ORDER[nextIdx]);
+        }
+
+        const time = now * 0.001;
+        const gT = clamp01((now - growthStart) / GROWTH_DURATION);
+
+        ctx.globalCompositeOperation = "source-over";
+        ctx.fillStyle = "#020205";
+        ctx.fillRect(0, 0, width, height);
+
+        const meta = FLOWER_META[currentFlower];
+        const glowGrad = ctx.createRadialGradient(
+          width * 0.5,
+          height * 0.44,
+          10,
+          width * 0.5,
+          height * 0.48,
+          Math.min(width, height) * 0.55
+        );
+        glowGrad.addColorStop(0, meta.glow);
+        glowGrad.addColorStop(1, "rgba(2, 2, 5, 0)");
+        ctx.fillStyle = glowGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.globalCompositeOperation = "lighter";
+
+        for (let i = 0; i < motes.length; i++) {
+          const m = motes[i];
+          m.y -= m.vy * 0.0025;
+          m.x += m.vx * 0.002 + Math.sin(time + m.phase) * 0.00025;
+          if (m.y < -0.05) {
+            m.y = 1.05;
+            m.x = Math.random();
+          }
+          const alpha = 0.25 + 0.25 * Math.sin(time * 2.1 + m.phase);
+          drawPoint(m.x * width, m.y * height, m.r, m.hue, alpha);
+        }
+
+        const scale = Math.min(width / 680, height / 520, 1.35);
+        const cx = width * 0.5;
+        const baseY = height * 0.84;
+
+        switch (currentFlower) {
+          case "spider-lily":
+            renderSpiderLily(cx, baseY, scale, gT, time);
+            break;
+          case "lily":
+            renderLily(cx, baseY, scale, gT, time);
+            break;
+          case "rose":
+            renderRose(cx, baseY, scale, gT, time);
+            break;
+          case "sunflower":
+            renderSunflower(cx, baseY, scale, gT, time);
+            break;
+          case "lavender":
+            renderLavender(cx, baseY, scale, gT, time);
+            break;
+          case "hydrangea":
+            renderHydrangea(cx, baseY, scale, gT, time);
+            break;
+          case "mixed":
+            renderMixedBouquet(cx, baseY, scale, gT, time);
+            break;
+        }
+      }
+
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+
+</html>
